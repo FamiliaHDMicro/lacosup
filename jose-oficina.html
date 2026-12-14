@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oficina do José</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: Arial, sans-serif; background:#F5F5F5; color:#222; line-height:1.6; padding-bottom:80px; }
+  
+  header { background:#263238; color:#fff; padding:20px 16px; text-align:center; }
+  header h1 { font-size:22px; }
+  header p { font-size:14px; color:#B0BEC5; margin-top:4px; }
+  
+  main { padding:20px 16px; max-width:600px; margin:0 auto; }
+  
+  .btn-grande {
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    width:100%; padding:24px; border:none; border-radius:12px;
+    font-size:20px; font-weight:bold; cursor:pointer; margin-bottom:16px;
+    box-shadow:0 4px 6px rgba(0,0,0,0.1);
+  }
+  .btn-voz { background:#1565C0; color:#fff; }
+  .btn-voz:active { background:#0D47A1; }
+  .btn-zap { background:#2E7D32; color:#fff; font-size:18px; padding:18px; }
+  
+  .resumo-dia {
+    background:#fff; border-radius:12px; padding:20px;
+    margin-top:20px; border-left:6px solid #F9A825;
+  }
+  .resumo-dia h2 { font-size:18px; color:#333; margin-bottom:10px; }
+  .resumo-valor { font-size:28px; font-weight:bold; color:#1565C0; }
+  
+  .lista-vendas { margin-top:20px; }
+  .item-venda {
+    background:#fff; padding:12px; border-radius:8px; margin-bottom:8px;
+    border:1px solid #E0E0E0;
+  }
+  .item-topo { display:flex; justify-content:space-between; align-items:flex-start; }
+  .item-info { font-size:14px; flex:1; }
+  .item-info strong { color:#1565C0; display:block; font-size:15px; }
+  .item-detalhe { color:#666; font-size:13px; margin-top:2px; }
+  .item-hora { color:#999; font-size:11px; margin-top:2px; }
+  .item-valor { font-weight:bold; color:#2E7D32; font-size:16px; margin-left:8px; white-space:nowrap; }
+  .btn-enviar {
+    display:block; width:100%; margin-top:10px; padding:10px;
+    background:#2E7D32; color:#fff; border:none; border-radius:6px;
+    font-size:14px; font-weight:bold; cursor:pointer;
+  }
+  .btn-enviar:active { background:#1B5E20; }
+
+  /* Modal */
+  .modal-fundo {
+    position:fixed; top:0; left:0; right:0; bottom:0;
+    background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center;
+    z-index:100; padding:16px;
+  }
+  .modal-fundo.oculto { display:none !important; }
+  .modal {
+    background:#fff; border-radius:12px; padding:24px; width:100%; max-width:420px;
+    max-height:90vh; overflow-y:auto;
+  }
+  .modal h3 { color:#1565C0; margin-bottom:16px; text-align:center; font-size:20px; }
+  .campo-grupo { margin-bottom:12px; }
+  .campo-label { display:block; font-size:13px; color:#666; margin-bottom:4px; font-weight:bold; }
+  .campo-confirm {
+    width:100%; padding:12px; border:2px solid #ddd; border-radius:8px;
+    font-size:16px;
+  }
+  .campo-confirm:focus { border-color:#1565C0; outline:none; }
+  .linha-dupla { display:flex; gap:10px; }
+  .linha-dupla .campo-grupo { flex:1; }
+  .modal-botoes { display:flex; gap:10px; margin-top:16px; }
+  .btn-modal { flex:1; padding:14px; border:none; border-radius:8px; font-weight:bold; font-size:16px; cursor:pointer; }
+  .btn-cancelar { background:#E0E0E0; color:#333; }
+  .btn-ok { background:#1565C0; color:#fff; }
+
+  footer { text-align:center; padding:20px; color:#777; font-size:12px; }
+  footer a { color:#1565C0; text-decoration:none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔧 Oficina do José</h1>
+  <p>Mãos na graxa, app no controle.</p>
+</header>
+
+<main>
+  <button class="btn-grande btn-voz" onclick="ouvirVoz()">
+    🎙️ Falar Venda
+  </button>
+  
+  <button class="btn-grande btn-zap" onclick="avisarCliente()">
+    💬 Avisar "Estou na Oficina"
+  </button>
+
+  <div class="resumo-dia">
+    <h2>📊 Resumo de Hoje</h2>
+    <div class="resumo-valor" id="total-dia">R$ 0,00</div>
+    <p style="font-size:14px; color:#666; margin-top:4px;" id="qtd-vendas">0 vendas registradas</p>
+  </div>
+
+  <div class="lista-vendas" id="lista-vendas"></div>
+</main>
+
+<!-- Modal de Confirmação -->
+<div class="modal-fundo oculto" id="modal-voz">
+  <div class="modal">
+    <h3>🎙️ O que eu entendi:</h3>
+    
+    <div class="campo-grupo">
+      <label class="campo-label">Cliente *</label>
+      <input type="text" class="campo-confirm" id="conf-cliente" placeholder="Ex: Adalto">
+    </div>
+    
+    <div class="campo-grupo">
+      <label class="campo-label">WhatsApp do cliente (para enviar comprovante)</label>
+      <input type="tel" class="campo-confirm" id="conf-zap" placeholder="(11) 99999-8888" maxlength="15" inputmode="numeric">
+    </div>
+    
+    <div class="campo-grupo">
+      <label class="campo-label">Peça / Serviço</label>
+      <input type="text" class="campo-confirm" id="conf-item" placeholder="Ex: biela">
+    </div>
+    
+    <div class="linha-dupla">
+      <div class="campo-grupo">
+        <label class="campo-label">Modelo</label>
+        <input type="text" class="campo-confirm" id="conf-modelo" placeholder="Ex: Gol">
+      </div>
+      <div class="campo-grupo">
+        <label class="campo-label">Ano</label>
+        <input type="number" class="campo-confirm" id="conf-ano" placeholder="2005" min="1950" max="2030">
+      </div>
+    </div>
+    
+    <div class="linha-dupla">
+      <div class="campo-grupo">
+        <label class="campo-label">Valor Serviço (R$)</label>
+        <input type="number" class="campo-confirm" id="conf-valor-servico" step="0.01" placeholder="0,00">
+      </div>
+      <div class="campo-grupo">
+        <label class="campo-label">Valor Peças (R$)</label>
+        <input type="number" class="campo-confirm" id="conf-valor-pecas" step="0.01" placeholder="0,00">
+      </div>
+    </div>
+    
+    <div class="linha-dupla">
+      <div class="campo-grupo">
+        <label class="campo-label">Garantia Serviço (dias)</label>
+        <input type="number" class="campo-confirm" id="conf-gar-servico" placeholder="90">
+      </div>
+      <div class="campo-grupo">
+        <label class="campo-label">Garantia Peças</label>
+        <input type="text" class="campo-confirm" id="conf-gar-pecas" placeholder="Ex: 6 meses">
+      </div>
+    </div>
+    
+    <div class="modal-botoes">
+      <button class="btn-modal btn-cancelar" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-modal btn-ok" onclick="confirmarVenda()">✅ Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Criado com carinho por <a href="https://lacosup.pages.dev" target="_blank">Laços Social</a>
+</footer>
+
+<script>
+  const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let reconhecimento;
+  
+  if (Reconhecimento) {
+    reconhecimento = new Reconhecimento();
+    reconhecimento.lang = 'pt-BR';
+    reconhecimento.continuous = false;
+    reconhecimento.interimResults = false;
+
+    reconhecimento.onresult = function(event) {
+      const texto = event.results[0][0].transcript.toLowerCase();
+      processarVoz(texto);
+    };
+
+    reconhecimento.onerror = function(event) {
+      alert('Não consegui ouvir. Tente falar mais perto do microfone.');
+    };
+  } else {
+    alert('Seu navegador não suporta comando de voz. Use o Chrome no Android.');
+  }
+
+  function ouvirVoz() {
+    if (reconhecimento) {
+      reconhecimento.start();
+      alert('🎙️ Pode falar!\n\nEx: "Venda R$ 100 de serviço e R$ 50 de peças pro Adalto 11999998888 uma biela de Gol 2005 garantia 90 dias"');
+    }
+  }
+
+  // Máscara do zap
+  document.getElementById('conf-zap').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g, '');
+    if (v.length > 11) v = v.slice(0, 11);
+    if (v.length > 7) v = '(' + v.slice(0,2) + ') ' + v.slice(2,7) + '-' + v.slice(7);
+    else if (v.length > 2) v = '(' + v.slice(0,2) + ') ' + v.slice(2);
+    e.target.value = v;
+  });
+
+  function processarVoz(texto) {
+    let cliente = "Não identificado";
+    let zap = "";
+    let valorServico = 0;
+    let valorPecas = 0;
+    let ano = "";
+    let modelo = "";
+    let garServico = "";
+    let garPecas = "";
+    let item = texto;
+
+    // Extrai valores (tenta separar serviço e peças)
+    const matchServico = texto.match(/r\$\s*(\d+[,.]?\d*)\s*(?:de\s*)?serviço/i);
+    const matchPecas = texto.match(/r\$\s*(\d+[,.]?\d*)\s*(?:de\s*)?peças/i);
+    const matchValorGeral = texto.match(/r\$\s*(\d+[,.]?\d*)/i);
+    
+    if (matchServico) valorServico = parseFloat(matchServico[1].replace(',', '.'));
+    if (matchPecas) valorPecas = parseFloat(matchPecas[1].replace(',', '.'));
+    if (!matchServico && !matchPecas && matchValorGeral) {
+      // Se só falou um valor, considera tudo como serviço
+      valorServico = parseFloat(matchValorGeral[1].replace(',', '.'));
+    }
+
+    // Extrai ano
+    const matchAno = texto.match(/\b(19|20)\d{2}\b/);
+    if (matchAno) ano = matchAno[0];
+
+    // Extrai cliente
+    const matchCliente = texto.match(/(?:pro|para|pra)\s+([a-zA-ZÀ-ÿ]+)/i);
+    if (matchCliente) {
+      cliente = matchCliente[1].charAt(0).toUpperCase() + matchCliente[1].slice(1);
+    }
+
+    // Extrai zap (11 dígitos seguidos)
+    const matchZap = texto.match(/\b(\d{10,11})\b/);
+    if (matchZap) zap = matchZap[1];
+
+    // Extrai garantia em dias
+    const matchGar = texto.match(/garantia\s+(\d+)\s*dias?/i);
+    if (matchGar) garServico = matchGar[1];
+
+    // Extrai modelo
+    const matchModelo = texto.match(/(?:de|do|da)\s+([a-zA-ZÀ-ÿ]+)(?:\s+\d{4})?/i);
+    if (matchModelo && matchModelo[1].length > 1 && matchModelo[1].length < 15) {
+      const naoModelo = ['uma', 'um', 'dois', 'três', 'carro', 'veículo', 'serviço', 'troca', 'revisão', 'peças', 'peça'];
+      if (!naoModelo.includes(matchModelo[1].toLowerCase())) {
+        modelo = matchModelo[1].charAt(0).toUpperCase() + matchModelo[1].slice(1);
+      }
+    }
+
+    // Limpa o item
+    item = texto
+      .replace(/r\$\s*\d+[,.]?\d*(?:\s*(?:de\s*)?(?:serviço|peças))?/gi, '')
+      .replace(/(?:pro|para|pra)\s+[a-zA-ZÀ-ÿ]+/i, '')
+      .replace(/\b\d{10,11}\b/, '')
+      .replace(/\b(19|20)\d{2}\b/, '')
+      .replace(/garantia\s+\d+\s*dias?/i, '')
+      .replace(/(?:de|do|da)\s+[a-zA-ZÀ-ÿ]+/i, '')
+      .trim();
+    
+    if (!item || item.length < 2) item = "Serviço/Peça";
+
+    // Preenche modal
+    document.getElementById('conf-cliente').value = cliente;
+    document.getElementById('conf-zap').value = zap;
+    document.getElementById('conf-item').value = item;
+    document.getElementById('conf-modelo').value = modelo;
+    document.getElementById('conf-ano').value = ano;
+    document.getElementById('conf-valor-servico').value = valorServico || '';
+    document.getElementById('conf-valor-pecas').value = valorPecas || '';
+    document.getElementById('conf-gar-servico').value = garServico;
+    document.getElementById('conf-gar-pecas').value = garPecas;
+    
+    document.getElementById('modal-voz').classList.remove('oculto');
+  }
+
+  function fecharModal() {
+    document.getElementById('modal-voz').classList.add('oculto');
+  }
+
+  function confirmarVenda() {
+    const cliente = document.getElementById('conf-cliente').value.trim();
+    const zap = document.getElementById('conf-zap').value.replace(/\D/g, '');
+    const item = document.getElementById('conf-item').value.trim();
+    const modelo = document.getElementById('conf-modelo').value.trim();
+    const ano = document.getElementById('conf-ano').value.trim();
+    const valorServico = parseFloat(document.getElementById('conf-valor-servico').value) || 0;
+    const valorPecas = parseFloat(document.getElementById('conf-valor-pecas').value) || 0;
+    const garServico = document.getElementById('conf-gar-servico').value.trim();
+    const garPecas = document.getElementById('conf-gar-pecas').value.trim();
+
+    if (!cliente || cliente === "Não identificado") {
+      alert('Coloca o nome do cliente!');
+      return;
+    }
+    if (valorServico === 0 && valorPecas === 0) {
+      alert('Coloca pelo menos um valor (serviço ou peças)!');
+      return;
+    }
+
+    const venda = {
+      id: Date.now(),
+      cliente, zap, item, modelo, ano,
+      valorServico, valorPecas,
+      valorTotal: valorServico + valorPecas,
+      garServico, garPecas,
+      hora: new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}),
+      data: new Date().toLocaleDateString('pt-BR')
+    };
+
+    let vendas = JSON.parse(localStorage.getItem('vendasJose') || '[]');
+    vendas.unshift(venda);
+    localStorage.setItem('vendasJose', JSON.stringify(vendas));
+
+    fecharModal();
+    atualizarTela();
+  }
+
+  function enviarComprovante(id) {
+    const vendas = JSON.parse(localStorage.getItem('vendasJose') || '[]');
+    const v = vendas.find(x => x.id === id);
+    if (!v) return;
+
+    if (!v.zap || v.zap.length < 10) {
+      alert('O cliente não tem WhatsApp cadastrado. Edite a venda e adicione o número.');
+      return;
+    }
+
+    const total = (v.valorServico + v.valorPecas).toFixed(2).replace('.', ',');
+    const servico = v.valorServico ? 'R$ ' + v.valorServico.toFixed(2).replace('.', ',') : '—';
+    const pecas = v.valorPecas ? 'R$ ' + v.valorPecas.toFixed(2).replace('.', ',') : '—';
+    const garS = v.garServico ? v.garServico + ' dias' : 'Não informada';
+    const garP = v.garPecas || 'Não informada';
+
+    const msg = 
+`Olá, ${v.cliente}! 👋
+Aqui é o José, da Oficina.
+
+🔧 *RESUMO DO SERVIÇO*
+━━━━━━━━━━━━━━━━━━━
+🚗 Veículo: ${v.modelo || '—'} ${v.ano || ''}
+🛠️ Serviço: ${v.item}
+
+💰 *VALORES*
+• Mão de obra: ${servico}
+• Peças: ${pecas}
+• *TOTAL: R$ ${total}*
+
+✅ *GARANTIAS*
+• Serviço: ${garS}
+• Peças: ${garP}
+
+━━━━━━━━━━━━━━━━━━━
+Qualquer dúvida, estou à disposição!
+Abraço, José 🔧`;
+
+    // 55 + zap (remove o que tiver de não-dígito)
+    const numero = '55' + v.zap;
+    window.open(`https://wa.me/${numero}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function avisarCliente() {
+    const msg = "Oi! Estou com as mãos na graxa na oficina agora. Te respondo em 15 minutos! 🔧";
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function atualizarTela() {
+    const vendas = JSON.parse(localStorage.getItem('vendasJose') || '[]');
+    const lista = document.getElementById('lista-vendas');
+    let total = 0;
+    const hoje = new Date().toLocaleDateString('pt-BR');
+
+    lista.innerHTML = '';
+    const vendasHoje = vendas.filter(v => v.data === hoje);
+    
+    vendasHoje.forEach(v => {
+      total += v.valorTotal;
+      const detalhes = [v.item, v.modelo, v.ano].filter(Boolean).join(' • ');
+      lista.innerHTML += `
+        <div class="item-venda">
+          <div class="item-topo">
+            <div class="item-info">
+              <strong>${v.cliente}</strong>
+              <div class="item-detalhe">${detalhes}</div>
+              <div class="item-hora">${v.hora} • Serviço: R$ ${(v.valorServico||0).toFixed(2).replace('.',',')} | Peças: R$ ${(v.valorPecas||0).toFixed(2).replace('.',',')}</div>
+            </div>
+            <div class="item-valor">R$ ${v.valorTotal.toFixed(2).replace('.', ',')}</div>
+          </div>
+          <button class="btn-enviar" onclick="enviarComprovante(${v.id})">
+            📲 Enviar comprovante via WhatsApp
+          </button>
+        </div>
+      `;
+    });
+
+    document.getElementById('total-dia').innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+    document.getElementById('qtd-vendas').innerText = `${vendasHoje.length} venda(s) hoje`;
+  }
+
+  atualizarTela();
+</script>
+
+</body>
+</html>
