@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frente de Caixa Celular</title>
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<style>
+  :root { --verde:#1B3A2D; --creme:#FDF6EC; --amarelo:#FCD34D; --vermelho:#DC2626; --cinza:#666; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: Arial, sans-serif; background:var(--creme); color:var(--verde); line-height:1.6; padding-bottom:40px; font-size:17px; }
+  header { background:#fff; padding:16px; border-bottom:2px solid #eee; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { font-size:18px; letter-spacing:1px; }
+  header .data { font-size:14px; color:var(--cinza); }
+  .abas { display:flex; gap:10px; padding:16px; max-width:800px; margin:0 auto; }
+  .aba { flex:1; padding:14px; border-radius:10px; border:2px solid #ddd; background:#fff; font-size:16px; font-weight:bold; cursor:pointer; text-align:center; }
+  .aba.ativa { background:var(--verde); color:#fff; border-color:var(--verde); }
+  .wrap { max-width:800px; margin:0 auto; padding:0 16px; }
+  .tela { display:none; }
+  .tela.ativa { display:block; }
+  .tela h2 { font-size:32px; margin:20px 0 16px; }
+  .card { background:#fff; border-radius:12px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+  .btn-amarelo { display:block; width:100%; padding:18px; background:var(--amarelo); color:#000; border:none; border-radius:10px; font-size:18px; font-weight:bold; cursor:pointer; margin-bottom:8px; }
+  .btn-amarelo small { display:block; font-size:13px; color:var(--cinza); margin-top:4px; font-weight:normal; }
+  .resumo { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+  .resumo-card { padding:18px; border-radius:12px; color:#fff; }
+  .resumo-card.escura { background:var(--verde); color:#fff; }
+  .resumo-card.clara { background:var(--amarelo); color:#000; }
+  .resumo-card .rot { font-size:14px; font-weight:bold; }
+  .resumo-card .val { font-size:32px; font-weight:bold; margin-top:4px; }
+  .resumo-card .sub { font-size:13px; margin-top:2px; }
+  .btn-verde { display:block; width:100%; padding:16px; background:var(--verde); color:#fff; border:none; border-radius:10px; font-size:17px; font-weight:bold; cursor:pointer; margin-top:10px; }
+  .campo { margin-bottom:12px; }
+  .campo label { display:block; font-weight:bold; margin-bottom:6px; font-size:15px; }
+  .campo input, .campo select { width:100%; padding:14px; border:2px solid #ddd; border-radius:8px; font-size:16px; }
+  .campo input:focus { outline:none; border-color:var(--verde); }
+  .linha { display:flex; gap:10px; }
+  .linha input { flex:1; }
+  .linha button { padding:14px 20px; background:var(--amarelo); border:none; border-radius:8px; font-weight:bold; font-size:16px; cursor:pointer; }
+  .scanner-box { background:#000; border-radius:10px; padding:12px; margin:12px 0; display:none; }
+  .scanner-box.ativo { display:block; }
+  #reader { width:100%; }
+  .produtos-grid { display:grid; grid-template-columns:1fr; gap:12px; }
+  @media(min-width:500px){ .produtos-grid{grid-template-columns:1fr 1fr;} }
+  .prod-card { background:#fff; border-radius:10px; padding:14px; border:1px solid #eee; }
+  .prod-topo { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
+  .prod-nome { font-weight:bold; font-size:17px; }
+  .prod-estoque { padding:4px 10px; border-radius:12px; font-size:12px; font-weight:bold; }
+  .prod-estoque.ok { background:#D1FAE5; color:#065F46; }
+  .prod-estoque.baixo { background:#FEF3C7; color:#92400E; }
+  .prod-estoque.zero { background:#FEE2E2; color:#991B1B; }
+  .prod-cod { font-size:12px; color:var(--cinza); }
+  .prod-preco { font-size:22px; font-weight:bold; margin:8px 0; }
+  .prod-acoes { display:flex; gap:8px; }
+  .prod-acoes button { flex:1; padding:10px; border:1px solid #ddd; background:#fff; border-radius:6px; font-size:14px; cursor:pointer; font-weight:bold; }
+  .venda-item { background:#fff; border-radius:10px; padding:14px; margin-bottom:10px; border-left:4px solid var(--verde); }
+  .venda-topo { display:flex; justify-content:space-between; margin-bottom:4px; }
+  .venda-data { font-weight:bold; }
+  .venda-valor { font-weight:bold; font-size:18px; }
+  .venda-det { font-size:13px; color:var(--cinza); }
+  .vazio { text-align:center; padding:30px; color:var(--cinza); }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:100; padding:16px; }
+  .modal-bg.oculto { display:none; }
+  .modal { background:#fff; border-radius:12px; padding:24px; width:100%; max-width:420px; max-height:90vh; overflow-y:auto; }
+  .modal h3 { text-align:center; margin-bottom:16px; font-size:20px; }
+  .carrinho-item { background:var(--creme); border-radius:8px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+  .carrinho-item .info { flex:1; }
+  .carrinho-item .info strong { display:block; }
+  .carrinho-item .info span { font-size:13px; color:var(--cinza); }
+  .carrinho-item button { background:#FEE2E2; color:var(--vermelho); border:none; border-radius:6px; padding:6px 10px; cursor:pointer; }
+  .total-carrinho { background:var(--verde); color:#fff; padding:14px; border-radius:8px; text-align:center; margin:12px 0; font-size:20px; font-weight:bold; }
+  .busca { width:100%; padding:14px; border:2px solid #ddd; border-radius:8px; font-size:16px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FRENTE DE CAIXA</h1>
+  <div class="data" id="data-hoje"></div>
+</header>
+
+<div class="abas">
+  <div class="aba ativa" onclick="mudarAba('caixa')">🛒 Caixa</div>
+  <div class="aba" onclick="mudarAba('produtos')">📦 Produtos</div>
+  <div class="aba" onclick="mudarAba('vendas')">🧾 Vendas</div>
+</div>
+
+<div class="wrap">
+  <!-- TELA CAIXA -->
+  <div class="tela ativa" id="tela-caixa">
+    <h2>Caixa</h2>
+    <div class="card">
+      <button class="btn-amarelo" onclick="exportarBackup()">⬇️ Exportar cópia para backup<small>Gera um arquivo com produtos e vendas. Não apaga nada.</small></button>
+    </div>
+    <div class="resumo">
+      <div class="resumo-card escura"><div class="rot">Total do dia</div><div class="val" id="total-dia">R$ 0,00</div></div>
+      <div class="resumo-card clara"><div class="rot">Vendas de hoje</div><div class="val" id="qtd-vendas">0</div><div class="sub">vendas</div></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Adicionar produto</h3>
+      <button class="btn-verde" onclick="toggleScanner()">📷 Abrir câmera para ler código</button>
+      <div class="scanner-box" id="scanner-box"><div id="reader"></div></div>
+      <div class="linha" style="margin-top:12px;">
+        <input type="text" id="caixa-cod" placeholder="Ou digite o código">
+        <button onclick="adicionarPorCodigo()">Adicionar</button>
+      </div>
+    </div>
+    <div id="carrinho"></div>
+    <div id="finalizar-box" style="display:none;">
+      <div class="card">
+        <div class="total-carrinho" id="total-carrinho">Total: R$ 0,00</div>
+        <div class="campo"><label>Forma de pagamento</label><select id="forma-pag"><option value="Dinheiro">Dinheiro</option><option value="Pix">Pix</option><option value="Débito">Débito</option><option value="Crédito">Crédito</option></select></div>
+        <button class="btn-verde" onclick="finalizarVenda()">✅ Finalizar Venda</button>
+        <button class="btn-amarelo" style="margin-top:8px;" onclick="limparCarrinho()">🗑️ Limpar Carrinho</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA PRODUTOS -->
+  <div class="tela" id="tela-produtos">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:20px 0 16px;">
+      <h2 style="margin:0;">Produtos</h2>
+      <button class="btn-verde" style="width:auto; padding:12px 20px; margin:0;" onclick="abrirModalProduto()">+ Novo produto</button>
+    </div>
+    <div class="card">
+      <button class="btn-amarelo" onclick="exportarBackup()">⬇️ Exportar cópia para backup<small>Gera um arquivo com produtos e vendas. Não apaga nada.</small></button>
+    </div>
+    <input type="text" class="busca" placeholder="🔍 Buscar por nome ou código" oninput="buscaProd=this.value;renderProdutos()">
+    <div class="produtos-grid" id="lista-produtos"></div>
+  </div>
+
+  <!-- TELA VENDAS -->
+  <div class="tela" id="tela-vendas">
+    <h2>Vendas</h2>
+    <div class="card">
+      <button class="btn-amarelo" onclick="exportarBackup()">⬇️ Exportar cópia para backup<small>Gera um arquivo com produtos e vendas. Não apaga nada.</small></button>
+    </div>
+    <div class="resumo">
+      <div class="resumo-card escura"><div class="rot">Total do dia</div><div class="val" id="v-total-dia">R$ 0,00</div></div>
+      <div class="resumo-card escura"><div class="rot">Vendas de hoje</div><div class="val" id="v-qtd">0</div></div>
+    </div>
+    <h3 style="margin:20px 0 12px;">Histórico de vendas</h3>
+    <div id="lista-vendas"></div>
+  </div>
+</div>
+
+<!-- MODAL PRODUTO -->
+<div class="modal-bg oculto" id="modal-prod">
+  <div class="modal">
+    <h3 id="modal-prod-titulo">Novo produto</h3>
+    <div class="campo"><label>Nome *</label><input id="p-nome"></div>
+    <div class="campo"><label>Código de barras</label><input id="p-cod" placeholder="Escaneie ou digite"></div>
+    <div class="campo"><label>Preço (R$) *</label><input id="p-preco" type="number" step="0.01"></div>
+    <div class="campo"><label>Estoque</label><input id="p-estoque" type="number" value="0"></div>
+    <button class="btn-verde" onclick="salvarProduto()">💾 Salvar</button>
+    <button class="btn-amarelo" style="margin-top:8px;" onclick="fecharModalProduto()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+  const CHAVE = 'frenteCaixa_' + (location.pathname + location.hostname);
+  let produtos = JSON.parse(localStorage.getItem(CHAVE+'_p') || '[]');
+  let vendas = JSON.parse(localStorage.getItem(CHAVE+'_v') || '[]');
+  let carrinho = [];
+  let scanner = null;
+  let buscaProd = '';
+  let editId = null;
+
+  document.getElementById('data-hoje').textContent = 'Hoje • ' + new Date().toLocaleDateString('pt-BR');
+
+  function salvar(){ localStorage.setItem(CHAVE+'_p', JSON.stringify(produtos)); localStorage.setItem(CHAVE+'_v', JSON.stringify(vendas)); }
+  function fmt(v){ return 'R$ ' + v.toFixed(2).replace('.',','); }
+  function fmtData(d){ const p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+
+  function mudarAba(a){
+    document.querySelectorAll('.aba').forEach((x,i)=>x.classList.toggle('ativa',['caixa','produtos','vendas'][i]===a));
+    document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa'));
+    document.getElementById('tela-'+a).classList.add('ativa');
+    if(a==='caixa') renderCaixa();
+    if(a==='produtos') renderProdutos();
+    if(a==='vendas') renderVendas();
+  }
+
+  // === SCANNER ===
+  function toggleScanner(){
+    const box = document.getElementById('scanner-box');
+    if(box.classList.contains('ativo')){ pararScanner(); return; }
+    box.classList.add('ativo');
+    scanner = new Html5Qrcode('reader');
+    scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:150}},
+      (cod)=>{ document.getElementById('caixa-cod').value=cod; pararScanner(); adicionarPorCodigo(); },
+      ()=>{}).catch(e=>alert('Erro câmera: '+e));
+  }
+  function pararScanner(){ if(scanner){ scanner.stop().then(()=>{scanner.clear();scanner=null;}); } document.getElementById('scanner-box').classList.remove('ativo'); }
+
+  // === CAIXA ===
+  function adicionarPorCodigo(){
+    const cod = document.getElementById('caixa-cod').value.trim();
+    if(!cod) return;
+    const p = produtos.find(x=>x.cod===cod);
+    if(!p){ alert('Produto não encontrado! Cadastre em "Produtos" primeiro.'); return; }
+    if(p.estoque<=0){ alert('Estoque zerado!'); return; }
+    const item = carrinho.find(x=>x.id===p.id);
+    if(item) item.qtd++;
+    else carrinho.push({id:p.id,nome:p.nome,preco:p.preco,qtd:1});
+    document.getElementById('caixa-cod').value='';
+    renderCaixa();
+  }
+
+  function renderCaixa(){
+    const hoje = new Date().toDateString();
+    const vendasHoje = vendas.filter(v=>new Date(v.data).toDateString()===hoje);
+    const total = vendasHoje.reduce((s,v)=>s+v.total,0);
+    document.getElementById('total-dia').textContent = fmt(total);
+    document.getElementById('qtd-vendas').textContent = vendasHoje.length;
+
+    const carrEl = document.getElementById('carrinho');
+    if(carrinho.length===0){ carrEl.innerHTML=''; document.getElementById('finalizar-box').style.display='none'; return; }
+    document.getElementById('finalizar-box').style.display='block';
+    let totalC = 0;
+    carrEl.innerHTML = '<div class="card"><h3 style="margin-bottom:10px;">Carrinho</h3>' + carrinho.map((it,i)=>{
+      const sub = it.preco*it.qtd; totalC+=sub;
+      return `<div class="carrinho-item"><div class="info"><strong>${it.nome}</strong><span>${it.qtd}x ${fmt(it.preco)} = ${fmt(sub)}</span></div><button onclick="removerCarrinho(${i})">✕</button></div>`;
+    }).join('') + '</div>';
+    document.getElementById('total-carrinho').textContent = 'Total: ' + fmt(totalC);
+  }
+
+  function removerCarrinho(i){ carrinho.splice(i,1); renderCaixa(); }
+  function limparCarrinho(){ if(confirm('Limpar carrinho?')){ carrinho=[]; renderCaixa(); } }
+
+  function finalizarVenda(){
+    if(carrinho.length===0) return;
+    const forma = document.getElementById('forma-pag').value;
+    let total = 0;
+    carrinho.forEach(it=>{
+      total += it.preco*it.qtd;
+      const p = produtos.find(x=>x.id===it.id);
+      if(p) p.estoque = Math.max(0, p.estoque - it.qtd);
+    });
+    vendas.unshift({id:Date.now(),data:new Date().toISOString(),itens:[...carrinho],total,forma});
+    carrinho=[];
+    salvar();
+    alert('✅ Venda registrada!');
+    renderCaixa();
+  }
+
+  // === PRODUTOS ===
+  function renderProdutos(){
+    const lista = document.getElementById('lista-produtos');
+    const filtrados = produtos.filter(p=>!buscaProd || p.nome.toLowerCase().includes(buscaProd.toLowerCase()) || (p.cod||'').includes(buscaProd));
+    if(filtrados.length===0){ lista.innerHTML='<div class="vazio">Nenhum produto.</div>'; return; }
+    lista.innerHTML = filtrados.map(p=>{
+      const cls = p.estoque===0?'zero':p.estoque<=3?'baixo':'ok';
+      return `<div class="prod-card"><div class="prod-topo"><div class="prod-nome">${p.nome}</div><div class="prod-estoque ${cls}">Estoque: ${p.estoque}</div></div><div class="prod-cod">Cód.: ${p.cod||'—'}</div><div class="prod-preco">${fmt(p.preco)}</div><div class="prod-acoes"><button onclick="verProduto(${p.id})">👁 Ver</button><button onclick="editarProduto(${p.id})">✏️ Editar</button></div></div>`;
+    }).join('');
+  }
+
+  function abrirModalProduto(id){
+    editId = id||null;
+    document.getElementById('modal-prod-titulo').textContent = id?'Editar produto':'Novo produto';
+    if(id){
+      const p = produtos.find(x=>x.id===id);
+      document.getElementById('p-nome').value=p.nome;
+      document.getElementById('p-cod').value=p.cod||'';
+      document.getElementById('p-preco').value=p.preco;
+      document.getElementById('p-estoque').value=p.estoque;
+    } else {
+      document.getElementById('p-nome').value='';
+      document.getElementById('p-cod').value='';
+      document.getElementById('p-preco').value='';
+      document.getElementById('p-estoque').value='0';
+    }
+    document.getElementById('modal-prod').classList.remove('oculto');
+  }
+  function fecharModalProduto(){ document.getElementById('modal-prod').classList.add('oculto'); editId=null; }
+
+  function salvarProduto(){
+    const nome = document.getElementById('p-nome').value.trim();
+    const preco = parseFloat(document.getElementById('p-preco').value);
+    if(!nome||!preco){ alert('Nome e preço são obrigatórios!'); return; }
+    const cod = document.getElementById('p-cod').value.trim();
+    const estoque = parseInt(document.getElementById('p-estoque').value)||0;
+    if(editId){
+      const p = produtos.find(x=>x.id===editId);
+      Object.assign(p,{nome,cod,preco,estoque});
+    } else {
+      produtos.push({id:Date.now(),nome,cod,preco,estoque});
+    }
+    salvar(); fecharModalProduto(); renderProdutos();
+  }
+
+  function verProduto(id){ const p=produtos.find(x=>x.id===id); alert(`${p.nome}\nCódigo: ${p.cod||'—'}\nPreço: ${fmt(p.preco)}\nEstoque: ${p.estoque}`); }
+  function editarProduto(id){ abrirModalProduto(id); }
+
+  // === VENDAS ===
+  function renderVendas(){
+    const hoje = new Date().toDateString();
+    const vendasHoje = vendas.filter(v=>new Date(v.data).toDateString()===hoje);
+    const total = vendasHoje.reduce((s,v)=>s+v.total,0);
+    document.getElementById('v-total-dia').textContent = fmt(total);
+    document.getElementById('v-qtd').textContent = vendasHoje.length;
+    const lista = document.getElementById('lista-vendas');
+    if(vendas.length===0){ lista.innerHTML='<div class="vazio">Nenhuma venda registrada.</div>'; return; }
+    lista.innerHTML = vendas.map(v=>{
+      const d = new Date(v.data);
+      const dataStr = d.toLocaleDateString('pt-BR') + ' • ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      const itens = v.itens.map(i=>`${i.qtd}x ${i.nome} (${fmt(i.preco)})`).join(', ');
+      return `<div class="venda-item"><div class="venda-topo"><div class="venda-data">${dataStr}</div><div class="venda-valor">${fmt(v.total)}</div></div><div class="venda-det">Pagamento: ${v.forma}</div><div class="venda-det">${itens}</div></div>`;
+    }).join('');
+  }
+
+  // === BACKUP ===
+  function exportarBackup(){
+    const dados = {produtos,vendas,exportado:new Date().toISOString()};
+    const blob = new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download='backup-frente-caixa-'+Date.now()+'.json'; a.click();
+    URL.revokeObjectURL(url);
+    alert('✅ Backup exportado! Guarde em local seguro.');
+  }
+
+  renderCaixa();
+</script>
+</body>
+</html>
