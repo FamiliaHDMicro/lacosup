@@ -8,9 +8,51 @@
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family: Arial, sans-serif; background:#F5F5F5; color:#222; line-height:1.6; padding-bottom:80px; }
   
-  header { background:#263238; color:#fff; padding:20px 16px; text-align:center; }
-  header h1 { font-size:22px; }
+  header { 
+    background:#263238; 
+    color:#fff; 
+    padding:20px 16px; 
+    text-align:center;
+    position:relative;
+  }
+  header h1 { font-size:22px; margin-top:10px; }
   header p { font-size:14px; color:#B0BEC5; margin-top:4px; }
+  
+  /* Logo do cliente */
+  .logo-container {
+    width:80px;
+    height:80px;
+    margin:0 auto;
+    background:#fff;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    cursor:pointer;
+    border:3px dashed #B0BEC5;
+    position:relative;
+  }
+  .logo-container img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+  .logo-placeholder {
+    font-size:40px;
+    color:#B0BEC5;
+  }
+  .logo-upload {
+    position:absolute;
+    bottom:0;
+    left:0;
+    right:0;
+    background:rgba(0,0,0,0.6);
+    color:#fff;
+    font-size:10px;
+    padding:4px;
+    text-align:center;
+  }
   
   /* Navegação de abas */
   .abas {
@@ -62,7 +104,6 @@
   }
   .btn-enviar:active { background:#1B5E20; }
 
-  /* Lista de clientes */
   .lista-clientes { margin-top:20px; }
   .item-cliente {
     background:#fff; padding:16px; border-radius:8px; margin-bottom:12px;
@@ -79,6 +120,7 @@
     font-size:30px; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.2);
     cursor:pointer; border:none;
   }
+  .oculto { display:none !important; }
 
   /* Modal */
   .modal-fundo {
@@ -106,7 +148,6 @@
   .btn-cancelar { background:#E0E0E0; color:#333; }
   .btn-ok { background:#1565C0; color:#fff; }
 
-  /* Histórico do cliente */
   .historico-item {
     background:#F5F5F5; padding:10px; border-radius:6px; margin-bottom:8px;
     border-left:3px solid #1565C0;
@@ -121,14 +162,21 @@
 <body>
 
 <header>
-  <h1>🔧 Oficina do José</h1>
+  <!-- Upload de Logo -->
+  <div class="logo-container" onclick="document.getElementById('input-logo').click()">
+    <img id="logo-img" class="oculto" alt="Logo da oficina">
+    <div class="logo-placeholder" id="logo-placeholder">🔧</div>
+    <div class="logo-upload">📷 Logo</div>
+  </div>
+  <input type="file" id="input-logo" accept="image/*" style="display:none" onchange="processarLogo(event)">
+  
+  <h1 id="titulo-oficina">Oficina do José</h1>
   <p>Mãos na graxa, app no controle.</p>
 </header>
 
-<!-- Navegação de abas -->
 <div class="abas">
-  <button class="aba ativa" onclick="mudarAba('inicio')">🏠 Início</button>
-  <button class="aba" onclick="mudarAba('clientes')">👥 Clientes</button>
+  <button class="aba ativa" onclick="mudarAba('inicio', event)">🏠 Início</button>
+  <button class="aba" onclick="mudarAba('clientes', event)">👥 Clientes</button>
 </div>
 
 <!-- ABA INÍCIO -->
@@ -159,29 +207,24 @@
   </main>
 </div>
 
-<!-- Botão flutuante para adicionar cliente (só aparece na aba Clientes) -->
 <button class="btn-adicionar oculto" id="btn-add-cliente" onclick="abrirModalCliente()">+</button>
 
 <!-- Modal de Cadastro de Cliente -->
 <div class="modal-fundo oculto" id="modal-cliente">
   <div class="modal">
     <h3>👤 Novo Cliente</h3>
-    
     <div class="campo-grupo">
       <label class="campo-label">Nome *</label>
       <input type="text" class="campo-confirm" id="cad-nome" placeholder="Ex: Adalto">
     </div>
-    
     <div class="campo-grupo">
       <label class="campo-label">WhatsApp *</label>
       <input type="tel" class="campo-confirm" id="cad-zap" placeholder="(11) 99999-8888" maxlength="15" inputmode="numeric">
     </div>
-    
     <div class="campo-grupo">
       <label class="campo-label">Veículo</label>
       <input type="text" class="campo-confirm" id="cad-veiculo" placeholder="Ex: Gol 2005">
     </div>
-    
     <div class="modal-botoes">
       <button class="btn-modal btn-cancelar" onclick="fecharModalCliente()">Cancelar</button>
       <button class="btn-modal btn-ok" onclick="salvarCliente()">💾 Salvar</button>
@@ -189,21 +232,18 @@
   </div>
 </div>
 
-<!-- Modal de Novo Serviço (com seleção de cliente) -->
+<!-- Modal de Novo Serviço -->
 <div class="modal-fundo oculto" id="modal-servico">
   <div class="modal">
     <h3>🔧 Novo Serviço</h3>
-    
     <div class="campo-grupo">
       <label class="campo-label">Cliente *</label>
       <select class="campo-confirm" id="serv-cliente"></select>
     </div>
-    
     <div class="campo-grupo">
       <label class="campo-label">Serviço / Peça</label>
       <input type="text" class="campo-confirm" id="serv-item" placeholder="Ex: Troca de óleo">
     </div>
-    
     <div class="linha-dupla">
       <div class="campo-grupo">
         <label class="campo-label">Valor Serviço (R$)</label>
@@ -214,12 +254,10 @@
         <input type="number" class="campo-confirm" id="serv-valor-pecas" step="0.01" placeholder="0,00">
       </div>
     </div>
-    
     <div class="campo-grupo">
       <label class="campo-label">Dias de serviço</label>
       <input type="number" class="campo-confirm" id="serv-dias" placeholder="Ex: 2" min="0">
     </div>
-    
     <div class="linha-dupla">
       <div class="campo-grupo">
         <label class="campo-label">Garantia Serviço (dias)</label>
@@ -230,7 +268,6 @@
         <input type="text" class="campo-confirm" id="serv-gar-pecas" placeholder="Ex: 6 meses">
       </div>
     </div>
-    
     <div class="modal-botoes">
       <button class="btn-modal btn-cancelar" onclick="fecharModalServico()">Cancelar</button>
       <button class="btn-modal btn-ok" onclick="salvarServico()">✅ Salvar</button>
@@ -242,17 +279,14 @@
 <div class="modal-fundo oculto" id="modal-voz">
   <div class="modal">
     <h3>🎙️ O que eu entendi:</h3>
-    
     <div class="campo-grupo">
       <label class="campo-label">Cliente *</label>
       <select class="campo-confirm" id="voz-cliente"></select>
     </div>
-    
     <div class="campo-grupo">
       <label class="campo-label">Serviço / Peça</label>
       <input type="text" class="campo-confirm" id="voz-item" placeholder="Ex: biela">
     </div>
-    
     <div class="linha-dupla">
       <div class="campo-grupo">
         <label class="campo-label">Valor Serviço (R$)</label>
@@ -263,12 +297,10 @@
         <input type="number" class="campo-confirm" id="voz-valor-pecas" step="0.01" placeholder="0,00">
       </div>
     </div>
-    
     <div class="campo-grupo">
       <label class="campo-label">Dias de serviço</label>
       <input type="number" class="campo-confirm" id="voz-dias" placeholder="Ex: 2" min="0">
     </div>
-    
     <div class="linha-dupla">
       <div class="campo-grupo">
         <label class="campo-label">Garantia Serviço (dias)</label>
@@ -279,7 +311,6 @@
         <input type="text" class="campo-confirm" id="voz-gar-pecas" placeholder="Ex: 6 meses">
       </div>
     </div>
-    
     <div class="modal-botoes">
       <button class="btn-modal btn-cancelar" onclick="fecharModalVoz()">Cancelar</button>
       <button class="btn-modal btn-ok" onclick="confirmarVoz()">✅ Confirmar</button>
@@ -303,8 +334,52 @@
 </footer>
 
 <script>
-  // Navegação de abas
-  function mudarAba(aba) {
+  // === LOGO ===
+  function processarLogo(event) {
+    const arquivo = event.target.files[0];
+    if (!arquivo) return;
+    
+    const leitor = new FileReader();
+    leitor.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        // Comprime para 200x200 (quadrado)
+        const canvas = document.createElement('canvas');
+        const tamanho = 200;
+        canvas.width = tamanho;
+        canvas.height = tamanho;
+        const ctx = canvas.getContext('2d');
+        
+        // Centraliza e corta para quadrado
+        const minDim = Math.min(img.width, img.height);
+        const x = (img.width - minDim) / 2;
+        const y = (img.height - minDim) / 2;
+        ctx.drawImage(img, x, y, minDim, minDim, 0, 0, tamanho, tamanho);
+        
+        const logoData = canvas.toDataURL('image/jpeg', 0.8);
+        document.getElementById('logo-img').src = logoData;
+        document.getElementById('logo-img').classList.remove('oculto');
+        document.getElementById('logo-placeholder').classList.add('oculto');
+        
+        // Salva no localStorage
+        localStorage.setItem('logoOficina', logoData);
+      };
+      img.src = e.target.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  }
+
+  function carregarLogo() {
+    const logoData = localStorage.getItem('logoOficina');
+    if (logoData) {
+      document.getElementById('logo-img').src = logoData;
+      document.getElementById('logo-img').classList.remove('oculto');
+      document.getElementById('logo-placeholder').classList.add('oculto');
+    }
+  }
+
+  // === ABAS ===
+  function mudarAba(aba, event) {
     document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
     document.querySelectorAll('.aba-conteudo').forEach(a => a.classList.remove('ativa'));
     document.getElementById('aba-' + aba).classList.add('ativa');
@@ -320,7 +395,7 @@
     }
   }
 
-  // Reconhecimento de voz
+  // === VOZ ===
   const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
   let reconhecimento;
   
@@ -349,7 +424,6 @@
     }
   }
 
-  // Máscara do zap
   document.getElementById('cad-zap').addEventListener('input', function(e) {
     let v = e.target.value.replace(/\D/g, '');
     if (v.length > 11) v = v.slice(0, 11);
@@ -367,7 +441,6 @@
     let garPecas = "";
     let item = texto;
 
-    // Extrai valores
     const matchServico = texto.match(/r\$\s*(\d+[,.]?\d*)\s*(?:de\s*)?serviço/i);
     const matchPecas = texto.match(/r\$\s*(\d+[,.]?\d*)\s*(?:de\s*)?peças/i);
     const matchValorGeral = texto.match(/r\$\s*(\d+[,.]?\d*)/i);
@@ -378,21 +451,17 @@
       valorServico = parseFloat(matchValorGeral[1].replace(',', '.'));
     }
 
-    // Extrai dias
     const matchDias = texto.match(/(\d+)\s*dias?/i);
     if (matchDias) dias = matchDias[1];
 
-    // Extrai cliente
     const matchCliente = texto.match(/(?:pro|para|pra)\s+([a-zA-ZÀ-ÿ]+)/i);
     if (matchCliente) {
       cliente = matchCliente[1].charAt(0).toUpperCase() + matchCliente[1].slice(1);
     }
 
-    // Extrai garantia
     const matchGar = texto.match(/garantia\s+(\d+)\s*dias?/i);
     if (matchGar) garServico = matchGar[1];
 
-    // Limpa o item
     item = texto
       .replace(/r\$\s*\d+[,.]?\d*(?:\s*(?:de\s*)?(?:serviço|peças))?/gi, '')
       .replace(/(?:pro|para|pra)\s+[a-zA-ZÀ-ÿ]+/i, '')
@@ -402,7 +471,6 @@
     
     if (!item || item.length < 2) item = "Serviço geral";
 
-    // Preenche modal de voz
     document.getElementById('voz-item').value = item;
     document.getElementById('voz-valor-servico').value = valorServico || '';
     document.getElementById('voz-valor-pecas').value = valorPecas || '';
@@ -410,7 +478,6 @@
     document.getElementById('voz-gar-servico').value = garServico;
     document.getElementById('voz-gar-pecas').value = garPecas;
     
-    // Tenta selecionar o cliente na lista
     const selectCliente = document.getElementById('voz-cliente');
     if (cliente) {
       for (let i = 0; i < selectCliente.options.length; i++) {
@@ -451,7 +518,7 @@
     fecharModalVoz();
   }
 
-  // Modal de Cliente
+  // === CLIENTE ===
   function abrirModalCliente() {
     document.getElementById('modal-cliente').classList.remove('oculto');
   }
@@ -468,20 +535,10 @@
     const zap = document.getElementById('cad-zap').value.replace(/\D/g, '');
     const veiculo = document.getElementById('cad-veiculo').value.trim();
 
-    if (!nome) {
-      alert('Coloca o nome do cliente!');
-      return;
-    }
-    if (!zap || zap.length < 10) {
-      alert('Coloca um WhatsApp válido!');
-      return;
-    }
+    if (!nome) { alert('Coloca o nome do cliente!'); return; }
+    if (!zap || zap.length < 10) { alert('Coloca um WhatsApp válido!'); return; }
 
-    const cliente = {
-      id: Date.now(),
-      nome, zap, veiculo
-    };
-
+    const cliente = { id: Date.now(), nome, zap, veiculo };
     let clientes = JSON.parse(localStorage.getItem('clientesJose') || '[]');
     clientes.push(cliente);
     localStorage.setItem('clientesJose', JSON.stringify(clientes));
@@ -490,7 +547,7 @@
     atualizarListaClientes();
   }
 
-  // Modal de Serviço
+  // === SERVIÇO ===
   function abrirModalServico() {
     const clientes = JSON.parse(localStorage.getItem('clientesJose') || '[]');
     const select = document.getElementById('serv-cliente');
@@ -513,10 +570,7 @@
 
   function salvarServico() {
     const clienteId = document.getElementById('serv-cliente').value;
-    if (!clienteId) {
-      alert('Selecione um cliente!');
-      return;
-    }
+    if (!clienteId) { alert('Selecione um cliente!'); return; }
     
     const item = document.getElementById('serv-item').value.trim();
     const valorServico = parseFloat(document.getElementById('serv-valor-servico').value) || 0;
@@ -538,13 +592,9 @@
     const servico = {
       id: Date.now(),
       clienteId: parseInt(clienteId),
-      item,
-      valorServico,
-      valorPecas,
+      item, valorServico, valorPecas,
       valorTotal: valorServico + valorPecas,
-      dias,
-      garServico,
-      garPecas,
+      dias, garServico, garPecas,
       hora: new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}),
       data: new Date().toLocaleDateString('pt-BR')
     };
@@ -562,10 +612,7 @@
     const s = servicos.find(x => x.id === servicoId);
     const c = clientes.find(x => x.id === s.clienteId);
     
-    if (!c || !c.zap) {
-      alert('Cliente sem WhatsApp cadastrado!');
-      return;
-    }
+    if (!c || !c.zap) { alert('Cliente sem WhatsApp cadastrado!'); return; }
 
     const total = s.valorTotal.toFixed(2).replace('.', ',');
     const servico = s.valorServico ? 'R$ ' + s.valorServico.toFixed(2).replace('.', ',') : '—';
@@ -692,6 +739,7 @@ Abraço, José 🔧`;
   }
 
   // Inicialização
+  carregarLogo();
   atualizarListaServicos();
 </script>
 
