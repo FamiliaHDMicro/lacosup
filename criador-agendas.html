@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Criador de Agendas - Laços Social</title>
+<style>
+  :root { --laranja:#FF6B35; --creme:#FFF8F0; --verde:#2E7D32; --vermelho:#C62828; --preto:#1A1A1A; --cinza:#666; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:Arial,sans-serif; background:var(--creme); color:var(--preto); line-height:1.6; padding-bottom:40px; font-size:17px; }
+  header { background:#fff; padding:20px 16px; border-bottom:3px solid var(--laranja); display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:700px; margin:0 auto; }
+  .logo-box { display:flex; align-items:center; gap:12px; }
+  .logo-box .icon { width:48px; height:48px; background:var(--laranja); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; }
+  .logo-box h1 { font-size:22px; }
+  .badge { background:var(--laranja); color:#fff; padding:8px 14px; border-radius:20px; font-size:14px; font-weight:bold; }
+  .wrap { max-width:700px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border-radius:12px; padding:24px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+  .card h2 { font-size:24px; margin-bottom:16px; }
+  .card h3 { font-size:18px; margin:20px 0 12px; }
+  .grid2 { display:grid; grid-template-columns:1fr; gap:14px; }
+  @media(min-width:500px){ .grid2{grid-template-columns:1fr 1fr;} }
+  .campo label { display:block; font-weight:bold; margin-bottom:6px; font-size:16px; }
+  .campo label small { font-weight:normal; color:var(--cinza); }
+  .campo input { width:100%; padding:14px; border:2px solid #ddd; border-radius:8px; font-size:16px; }
+  .campo input:focus { outline:none; border-color:var(--laranja); }
+  .mods { display:grid; grid-template-columns:1fr; gap:12px; }
+  @media(min-width:500px){ .mods{grid-template-columns:1fr 1fr;} }
+  .mod { background:#F0FDF4; border:2px solid var(--verde); border-radius:10px; padding:14px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .mod.off { background:#F5F5F5; border-color:#ccc; opacity:0.6; }
+  .mod strong { font-size:15px; display:block; }
+  .mod span { font-size:13px; color:var(--cinza); }
+  .mod .st { font-size:12px; font-weight:bold; color:var(--verde); display:block; margin-top:4px; }
+  .sw { width:48px; height:28px; background:var(--verde); border-radius:14px; position:relative; cursor:pointer; flex-shrink:0; }
+  .sw.off { background:#ccc; }
+  .sw::after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; background:#fff; border-radius:50%; transition:transform 0.2s; }
+  .sw:not(.off)::after { transform:translateX(20px); }
+  .btn { display:block; width:100%; padding:18px; border:none; border-radius:10px; font-size:18px; font-weight:bold; cursor:pointer; margin-top:16px; text-align:center; }
+  .btn-laranja { background:var(--laranja); color:#fff; }
+  .btn-verde { background:var(--verde); color:#fff; }
+  .btn-preto { background:var(--preto); color:#fff; }
+  .btn-claro { background:#fff; color:var(--preto); border:2px solid #ddd; }
+  .btn-zap { background:#25D366; color:#fff; }
+  .taxas { background:#FFF8F0; border:2px solid var(--laranja); border-radius:10px; padding:16px; margin-top:16px; }
+  .taxas h4 { margin-bottom:12px; }
+  .lista-agendas .item { background:#fff; padding:16px; border-radius:10px; margin-bottom:10px; border-left:5px solid var(--laranja); display:flex; justify-content:space-between; align-items:center; }
+  footer { text-align:center; padding:20px; color:var(--cinza); font-size:13px; }
+  footer a { color:var(--laranja); text-decoration:none; font-weight:bold; }
+
+  /* TELAS */
+  .tela { display:none; }
+  .tela.ativa { display:block; }
+  .passos { display:flex; gap:6px; margin-bottom:20px; }
+  .passo { flex:1; text-align:center; font-size:12px; font-weight:bold; color:#bbb; padding-bottom:8px; border-bottom:3px solid #eee; }
+  .passo.done { color:var(--verde); border-color:var(--verde); }
+  .passo.now { color:var(--laranja); border-color:var(--laranja); }
+
+  /* PRÉVIA */
+  .previa { background:var(--creme); border:2px solid var(--laranja); border-radius:12px; padding:20px; }
+  .previa-topo { background:var(--preto); color:#fff; border-radius:10px; padding:16px; display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .previa-topo .pl { width:48px; height:48px; background:#fff; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:22px; overflow:hidden; flex-shrink:0; }
+  .previa-topo .pl img { width:100%; height:100%; object-fit:cover; }
+  .previa-topo strong { font-size:17px; display:block; }
+  .previa-topo span { font-size:13px; opacity:0.85; }
+  .previa-totais { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+  .pt { border-radius:10px; padding:12px; text-align:center; }
+  .pt1 { background:#E8F5E9; } .pt2 { background:#FFEBEE; } .pt3 { background:#FFF8E1; }
+  .pt .r { font-size:11px; font-weight:bold; text-transform:uppercase; color:var(--cinza); }
+  .pt .v { font-size:18px; font-weight:bold; }
+  .pt1 .v { color:var(--verde); } .pt2 .v { color:var(--vermelho); } .pt3 .v { color:#B8860B; }
+  .previa-acoes { display:flex; gap:10px; margin-bottom:14px; }
+  .previa-acoes .pa { flex:1; padding:14px; border-radius:8px; text-align:center; font-weight:bold; color:#fff; font-size:15px; }
+  .pa1 { background:var(--verde); } .pa2 { background:var(--vermelho); }
+  .previa-lanc { background:#fff; border-radius:8px; padding:12px; border-left:4px solid var(--verde); margin-bottom:8px; }
+  .previa-lanc .ln { display:flex; justify-content:space-between; font-weight:bold; }
+  .previa-lanc .ls { font-size:12px; color:var(--cinza); margin-top:2px; }
+
+  /* PIX */
+  .pix-box { background:#fff; border:2px solid var(--verde); border-radius:12px; padding:20px; text-align:center; }
+  .pix-valor { font-size:32px; font-weight:bold; color:var(--verde); margin:10px 0; }
+  .pix-chave { background:var(--creme); border:2px dashed var(--laranja); border-radius:8px; padding:14px; font-size:16px; font-weight:bold; word-break:break-all; margin:12px 0; }
+  .pix-passos { text-align:left; background:var(--creme); border-radius:8px; padding:14px; font-size:14px; margin:14px 0; }
+  .pix-passos li { margin-bottom:6px; }
+
+  /* LINK FINAL */
+  .link-box { background:#fff; border:2px solid var(--verde); border-radius:12px; padding:20px; margin-top:16px; }
+  .link-url { word-break:break-all; background:var(--creme); padding:12px; border-radius:8px; font-size:13px; margin:12px 0; border:1px solid #ddd; }
+  .aviso-conf { background:#FFF8E1; border-left:4px solid var(--amarelo, #F9A825); padding:14px; border-radius:8px; font-size:14px; margin-top:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-box"><div class="icon">📒</div><h1>Criador de Agendas</h1></div>
+  <div class="badge">R$ 9,00 por agenda</div>
+</header>
+
+<div class="wrap">
+  <div class="passos">
+    <div class="passo now" id="p1">1. Criar</div>
+    <div class="passo" id="p2">2. Prévia</div>
+    <div class="passo" id="p3">3. Pagar</div>
+    <div class="passo" id="p4">4. Link</div>
+  </div>
+
+  <!-- TELA 1: CRIAR -->
+  <div class="tela ativa" id="tela1">
+    <div class="card">
+      <h2>Criar uma nova agenda</h2>
+      <div class="grid2">
+        <div class="campo"><label>Nome do comprador *</label><input id="c-nome" placeholder="Ex: Maria"></div>
+        <div class="campo"><label>Nome da loja <small>(opcional)</small></label><input id="c-loja" placeholder="Ex: Lanchinho da Maria"></div>
+      </div>
+      <h3>🏷️ Logo da loja (opcional)</h3>
+      <div class="campo"><input type="file" id="c-logo" accept="image/*"></div>
+      <h3>O que vai nesta agenda?</h3>
+      <div class="mods" id="mods"></div>
+      <div class="taxas">
+        <h4>💳 Taxas da maquininha deste comprador</h4>
+        <p style="font-size:14px; color:var(--cinza); margin-bottom:12px;">Preencha com os percentuais. Deixe em branco para 0%.</p>
+        <div class="grid2">
+          <div class="campo"><label>Débito %</label><input id="t-deb" type="number" step="0.01" placeholder="Ex: 1,99"></div>
+          <div class="campo"><label>Crédito à vista %</label><input id="t-cred" type="number" step="0.01" placeholder="Ex: 3,19"></div>
+          <div class="campo"><label>Crédito parcelado %</label><input id="t-parc" type="number" step="0.01" placeholder="Ex: 3,99"></div>
+          <div class="campo"><label>Pix %</label><input id="t-pix" type="number" step="0.01" placeholder="Ex: 0,99"></div>
+        </div>
+      </div>
+      <button class="btn btn-preto" onclick="verPrevia()">👀 Ver Prévia</button>
+    </div>
+  </div>
+
+  <!-- TELA 2: PRÉVIA -->
+  <div class="tela" id="tela2">
+    <div class="card">
+      <h2>👀 Prévia da sua agenda</h2>
+      <p style="color:var(--cinza); margin-bottom:16px;">É assim que sua agenda vai ficar. Se aprovar, o próximo passo é o pagamento.</p>
+      <div class="previa" id="previa-box"></div>
+      <button class="btn btn-laranja" onclick="irParaPagamento()">✅ Aprovar e Pagar R$ 9,00</button>
+      <button class="btn btn-claro" onclick="voltarTela(1)">↩ Voltar e Ajustar</button>
+    </div>
+  </div>
+
+  <!-- TELA 3: PAGAMENTO -->
+  <div class="tela" id="tela3">
+    <div class="card">
+      <h2>💰 Pagamento via PIX</h2>
+      <div class="pix-box">
+        <p style="font-weight:bold;">Sua agenda está pronta. Falta só o PIX:</p>
+        <div class="pix-valor">R$ 9,00</div>
+        <p style="font-size:14px; color:var(--cinza);">Chave PIX (CPF):</p>
+        <div class="pix-chave" id="pix-chave">290.292.738-01</div>
+        <button class="btn btn-verde" onclick="copiarPix()">📋 Copiar Chave PIX</button>
+      </div>
+      <div class="pix-passos">
+        <strong>Como pagar:</strong>
+        <ol style="padding-left:20px; margin-top:8px;">
+          <li>Abra o app do seu banco (Itaú ou outro)</li>
+          <li>Escolha <strong>PIX → Copia e Cola</strong></li>
+          <li>Cole a chave acima e pague <strong>R$ 9,00</strong></li>
+          <li>Volte aqui e clique no botão verde abaixo</li>
+        </ol>
+      </div>
+      <button class="btn btn-zap" onclick="enviarComprovante()">📲 Já paguei — Enviar comprovante no WhatsApp</button>
+      <button class="btn btn-claro" onclick="voltarTela(2)">↩ Voltar à Prévia</button>
+    </div>
+  </div>
+
+  <!-- TELA 4: LINK -->
+  <div class="tela" id="tela4">
+    <div class="card">
+      <h2>🎉 Seu link está pronto!</h2>
+      <div class="link-box">
+        <p style="font-weight:bold;">Este é o link da SUA agenda:</p>
+        <div class="link-url" id="link-url"></div>
+        <button class="btn btn-verde" onclick="copiarLink()">📋 Copiar Link</button>
+        <button class="btn btn-zap" onclick="enviarLink()">💬 Enviar para alguém</button>
+      </div>
+      <div class="aviso-conf">
+        ⏳ <strong>Confirmação:</strong> assim que o Luis confirmar seu PIX, sua agenda está liberada pra sempre. Você já pode usar o link — os dados ficam <strong>só no seu celular</strong>.
+      </div>
+      <button class="btn btn-claro" onclick="novaAgenda()">➕ Criar outra agenda</button>
+    </div>
+  </div>
+
+  <!-- LISTA DE AGENDAS -->
+  <div class="card">
+    <h2>📒 Agendas criadas</h2>
+    <div class="lista-agendas" id="lista"></div>
+  </div>
+</div>
+
+<footer>Feito com 💛 por <a href="https://lacosup.pages.dev" target="_blank">Laços Social</a></footer>
+
+<script>
+  const ZAP_LUIS = '5517992644042';
+  const MODS = [
+    {id:'totalReceber',n:'Total A Receber',d:'Mostra o total a receber'},
+    {id:'totalPagar',n:'Total A Pagar',d:'Mostra o total a pagar'},
+    {id:'sobra',n:'Sobra',d:'Receber menos pagar'},
+    {id:'botaoReceber',n:'Botão É PARA RECEBER',d:'Lançar valores a receber'},
+    {id:'botaoPagar',n:'Botão É PARA PAGAR',d:'Lançar valores a pagar'},
+    {id:'filtroPendentes',n:'Filtro Pendentes / Pagos',d:'Filtrar lançamentos'},
+    {id:'alertaVencido',n:'Alerta de Vencido',d:'Destaca contas vencidas'},
+    {id:'campoNotas',n:'Campo de Notas',d:'Anotar detalhes'},
+    {id:'campoLogo',n:'Campo Logo / Foto da Loja',d:'Identidade visual'}
+  ];
+  let AGENDAPEND = null;
+
+  const grid = document.getElementById('mods');
+  MODS.forEach(m => {
+    const d = document.createElement('div'); d.className='mod'; d.id='m-'+m.id;
+    d.innerHTML = `<div><strong>${m.n}</strong><span>${m.d}</span><span class="st">👁 LIGADO</span></div><div class="sw" onclick="tog('${m.id}')"></div>`;
+    grid.appendChild(d);
+  });
+  function tog(id){ const m=document.getElementById('m-'+id); m.querySelector('.sw').classList.toggle('off'); m.classList.toggle('off'); m.querySelector('.st').textContent = m.classList.contains('off')?'🚫 DESLIGADO':'👁 LIGADO'; }
+
+  function codificar(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+  function irTela(n){
+    document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa'));
+    document.getElementById('tela'+n).classList.add('ativa');
+    for(let i=1;i<=4;i++){ const p=document.getElementById('p'+i); p.className='passo'+(i<n?' done':i===n?' now':''); }
+    window.scrollTo(0,0);
+  }
+  function voltarTela(n){ irTela(n); }
+
+  function coletarDados(cb){
+    const nome=document.getElementById('c-nome').value.trim();
+    const loja=document.getElementById('c-loja').value.trim();
+    if(!nome){ alert('Coloca o nome do comprador!'); return; }
+    const mods={}; MODS.forEach(m=>mods[m.id]=!document.getElementById('m-'+m.id).classList.contains('off'));
+    const taxas={debito:parseFloat(document.getElementById('t-deb').value)||0,credito:parseFloat(document.getElementById('t-cred').value)||0,parcelado:parseFloat(document.getElementById('t-parc').value)||0,pix:parseFloat(document.getElementById('t-pix').value)||0};
+    const arquivo=document.getElementById('c-logo').files[0];
+    if(arquivo&&mods.campoLogo){
+      const r=new FileReader(); r.onload=e=>{ const img=new Image(); img.onload=()=>{ const cv=document.createElement('canvas'); const t=120; cv.width=t; cv.height=t; const ctx=cv.getContext('2d'); const min=Math.min(img.width,img.height); ctx.drawImage(img,(img.width-min)/2,(img.height-min)/2,min,min,0,0,t,t); cb(nome,loja,mods,taxas,cv.toDataURL('image/jpeg',0.7)); }; img.src=e.target.result; }; r.readAsDataURL(arquivo);
+    } else cb(nome,loja,mods,taxas,'');
+  }
+
+  function verPrevia(){
+    coletarDados((nome,loja,mods,taxas,logo)=>{
+      AGENDAPEND={id:Date.now(),nome,loja,mods,taxas,logo};
+      let tot='';
+      if(mods.totalReceber) tot+='<div class="pt pt1"><div class="r">A Receber</div><div class="v">R$ 0,00</div></div>';
+      if(mods.totalPagar) tot+='<div class="pt pt2"><div class="r">A Pagar</div><div class="v">R$ 0,00</div></div>';
+      if(mods.sobra) tot+='<div class="pt pt3"><div class="r">Sobra</div><div class="v">R$ 0,00</div></div>';
+      let acoes='';
+      if(mods.botaoReceber) acoes+='<div class="pa pa1">➕ A Receber</div>';
+      if(mods.botaoPagar) acoes+='<div class="pa pa2">➖ A Pagar</div>';
+      const lancDemo = mods.botaoReceber ? `<div class="previa-lanc"><div class="ln"><span>João (exemplo)</span><span style="color:var(--verde)">+ R$ 20,00</span></div><div class="ls">Vence: -- • Pendente</div></div>` : '';
+      document.getElementById('previa-box').innerHTML=`
+        <div class="previa-topo"><div class="pl">${logo?'<img src="'+logo+'">':'📒'}</div><div><strong>${nome}</strong><span>${loja||'Cobrador de Fiados'}</span></div></div>
+        ${tot?'<div class="previa-totais">'+tot+'</div>':''}
+        ${acoes?'<div class="previa-acoes">'+acoes+'</div>':''}
+        ${lancDemo}`;
+      irTela(2);
+    });
+  }
+
+  function irParaPagamento(){ if(!AGENDAPEND){ alert('Crie a agenda primeiro!'); return; } irTela(3); }
+  function copiarPix(){ navigator.clipboard.writeText('290.292.738-01').then(()=>alert('✅ Chave PIX copiada!')); }
+
+  function enviarComprovante(){
+    const a=AGENDAPEND;
+    const modsOn=MODS.filter(m=>a.mods[m.id]).map(m=>m.n).join(', ');
+    const msg=`Oi, Laços Social! 💛\n\nJá paguei os R$ 9,00 do PIX.\n\n📒 Minha agenda:\n• Comprador: ${a.nome}\n• Loja: ${a.loja||'—'}\n• Módulos: ${modsOn}\n• Taxas: D ${a.taxas.debito}% | C ${a.taxas.credito}% | P ${a.taxas.parcelado}% | Pix ${a.taxas.pix}%\n\nSegue meu comprovante! 🙏`;
+    window.open('https://wa.me/'+ZAP_LUIS+'?text='+encodeURIComponent(msg),'_blank');
+    liberarLink();
+  }
+
+  function liberarLink(){
+    const link=location.origin+'/agenda.html#'+codificar(AGENDAPEND);
+    document.getElementById('link-url').textContent=link;
+    document.getElementById('linkbox')&&0;
+    let guardadas=JSON.parse(localStorage.getItem('agendasCriadas')||'[]');
+    guardadas.push({id:AGENDAPEND.id,nome:AGENDAPEND.nome,loja:AGENDAPEND.loja,link,data:new Date().toLocaleDateString('pt-BR')});
+    localStorage.setItem('agendasCriadas',JSON.stringify(guardadas));
+    atualizarLista();
+    irTela(4);
+  }
+
+  function copiarLink(){ navigator.clipboard.writeText(document.getElementById('link-url').textContent).then(()=>alert('✅ Link copiado!')); }
+  function enviarLink(){ const l=document.getElementById('link-url').textContent; const n=AGENDAPEND.nome; window.open('https://wa.me/?text='+encodeURIComponent('Oi '+n+'! 👋 Sua agenda de fiados tá pronta. Toque no link pra instalar:\n\n'+l),'_blank'); }
+  function novaAgenda(){ AGENDAPEND=null; document.getElementById('c-nome').value=''; document.getElementById('c-loja').value=''; document.getElementById('c-logo').value=''; irTela(1); }
+
+  function atualizarLista(){ const g=JSON.parse(localStorage.getItem('agendasCriadas')||'[]'); const el=document.getElementById('lista'); if(g.length===0){ el.innerHTML='<p style="color:var(--cinza); text-align:center;">Nenhuma agenda criada ainda.</p>'; return; } el.innerHTML=g.map(a=>`<div class="item"><div><strong>${a.nome}</strong><br><span style="font-size:13px;color:var(--cinza);">${a.loja||'—'} • ${a.data}</span></div><a href="${a.link}" target="_blank" style="background:var(--laranja);color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;">ABRIR</a></div>`).join(''); }
+  atualizarLista();
+</script>
+</body>
+</html>
