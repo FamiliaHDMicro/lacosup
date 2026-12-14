@@ -60,7 +60,8 @@
     cursor:pointer;
     margin-top:16px;
   }
-  .oculto { display:none; }
+  /* CORREÇÃO 1: o !important destrava a tela (oficina fica escondida até o clique) */
+  .oculto { display:none !important; }
   .aviso {
     background:#FFF8E1;
     border-left:4px solid #F9A825;
@@ -70,6 +71,26 @@
     margin-top:16px;
   }
   footer { text-align:center; color:#777; font-size:14px; margin-top:24px; }
+
+  /* CORREÇÃO 2: linha do zap com 55 fixo */
+  .linha-zap {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:8px;
+  }
+  .prefixo-55 {
+    background:#eee;
+    color:#666;
+    border:2px solid #ccc;
+    border-radius:8px;
+    padding:14px 12px;
+    font-size:16px;
+    font-weight:bold;
+    white-space:nowrap;
+  }
+  .campo-ddd { width:70px; text-align:center; }
+  .campo-num { flex:1; }
 
   /* === OFICINA DE CRIAÇÃO (janela mágica) === */
   .oficina {
@@ -108,52 +129,17 @@
     justify-content:center;
     gap:12px;
   }
-  .emoji-animado {
-    display:inline-block;
-    animation: girar 2s linear infinite;
-  }
+  .emoji-animado { display:inline-block; animation: girar 2s linear infinite; }
   .emoji-animado.lento { animation-duration: 3s; }
   .emoji-animado.pular { animation: pular 1s ease-in-out infinite; }
   .emoji-animado.brilhar { animation: brilhar 1.5s ease-in-out infinite; }
-  
-  @keyframes girar {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  @keyframes pular {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-15px); }
-  }
-  @keyframes brilhar {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.6; transform: scale(1.1); }
-  }
-  
-  .oficina-texto {
-    font-size:17px;
-    color:#333;
-    margin:20px 0;
-    line-height:1.6;
-  }
-  .barra-progresso {
-    width:100%;
-    height:8px;
-    background:#E0E0E0;
-    border-radius:4px;
-    overflow:hidden;
-    margin:20px 0;
-  }
-  .barra-preenchimento {
-    height:100%;
-    background:#1565C0;
-    width:0%;
-    transition: width 1s linear;
-  }
-  .etapa-indicador {
-    font-size:14px;
-    color:#777;
-    margin-top:12px;
-  }
+  @keyframes girar { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes pular { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+  @keyframes brilhar { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.6; transform:scale(1.1); } }
+  .oficina-texto { font-size:17px; color:#333; margin:20px 0; line-height:1.6; }
+  .barra-progresso { width:100%; height:8px; background:#E0E0E0; border-radius:4px; overflow:hidden; margin:20px 0; }
+  .barra-preenchimento { height:100%; background:#1565C0; width:0%; transition: width 1s linear; }
+  .etapa-indicador { font-size:14px; color:#777; margin-top:12px; }
 </style>
 </head>
 <body>
@@ -163,7 +149,6 @@
   <p class="sub">Apps feitos com cuidado para você.</p>
 </header>
 
-<!-- BLOCO 1: Filtro de intenção -->
 <div class="bloco" id="bloco1">
   <p class="pergunta">O que você busca hoje?</p>
   <button class="opcao" data-destino="criar">🛠️ Quero criar um app útil para meu dia a dia ou negócio</button>
@@ -205,7 +190,12 @@
   <p style="margin-top:10px;">Sua assinatura garante que seu app nunca fique obsoleto, seus dados sempre estejam blindados, e você tenha <strong>suporte humano direto no WhatsApp</strong> sempre que precisar.</p>
   <p class="pergunta" style="margin-top:24px;">Para começar, só precisamos de:</p>
   <input type="text" class="campo" id="nome" placeholder="Seu nome">
-  <input type="tel" class="campo" id="zap" placeholder="Seu WhatsApp (só números)">
+  <!-- CORREÇÃO 2: zap com 55 fixo + máscara -->
+  <div class="linha-zap">
+    <span class="prefixo-55">+55</span>
+    <input type="tel" class="campo campo-ddd" id="ddd" placeholder="11" maxlength="2" inputmode="numeric">
+    <input type="tel" class="campo campo-num" id="numero" placeholder="99999-8888" maxlength="10" inputmode="numeric">
+  </div>
   <button class="botao-continuar" onclick="iniciarOficina()">✨ Criar meu app</button>
 </div>
 
@@ -217,16 +207,11 @@
   </div>
 </div>
 
-<!-- OFICINA DE CRIAÇÃO (janela mágica) -->
 <div class="oficina oculto" id="oficina">
   <div class="oficina-card">
     <div class="oficina-titulo">🛠️ Preparando seu app com cuidado...</div>
-    <div class="oficina-animacao" id="animacao-container">
-      <!-- Emojis animados aparecem aqui -->
-    </div>
-    <div class="oficina-texto" id="oficina-texto">
-      <!-- Texto da etapa aparece aqui -->
-    </div>
+    <div class="oficina-animacao" id="animacao-container"></div>
+    <div class="oficina-texto" id="oficina-texto"></div>
     <div class="barra-progresso">
       <div class="barra-preenchimento" id="barra"></div>
     </div>
@@ -237,6 +222,9 @@
 <footer>Laços Social • Seus dados são seus.</footer>
 
 <script>
+  // >>> TROQUE PELO SEU NÚMERO (formato: 55 + DDD + número, só dígitos) <<<
+  const NUMERO_PLATAFORMA = "5517992644042";
+
   function esconderTodos() {
     ['bloco1','msg-video','msg-curioso','bloco2','bloco3','bloco4','bloco5','oficina']
       .forEach(id => document.getElementById(id).classList.add('oculto'));
@@ -252,15 +240,8 @@
     });
   });
 
-  function voltar() {
-    esconderTodos();
-    document.getElementById('bloco1').classList.remove('oculto');
-  }
-
-  function irParaPergunta1() {
-    esconderTodos();
-    document.getElementById('bloco2').classList.remove('oculto');
-  }
+  function voltar() { esconderTodos(); document.getElementById('bloco1').classList.remove('oculto'); }
+  function irParaPergunta1() { esconderTodos(); document.getElementById('bloco2').classList.remove('oculto'); }
 
   function irParaPergunta2() {
     if (!document.getElementById('resposta1').value.trim()) {
@@ -285,118 +266,87 @@
     document.getElementById('bloco4').classList.remove('oculto');
   }
 
-  // === OFICINA DE CRIAÇÃO ===
+  // CORREÇÃO 2: máscaras ao vivo (leve, sem lib)
+  document.getElementById('ddd').addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g,'').slice(0,2);
+  });
+  document.getElementById('numero').addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g,'').slice(0,9);
+    if (v.length > 5) v = v.slice(0,5) + '-' + v.slice(5);
+    e.target.value = v;
+  });
+
+  function montarZap() {
+    const ddd = document.getElementById('ddd').value;
+    const numero = document.getElementById('numero').value.replace(/\D/g,'');
+    return '55' + ddd + numero;
+  }
+
+  function zapValido() {
+    const ddd = document.getElementById('ddd').value;
+    const numero = document.getElementById('numero').value.replace(/\D/g,'');
+    return ddd.length === 2 && numero.length === 9;
+  }
+
   const etapas = [
-    {
-      emojis: ['📖', '✍️'],
-      classes: ['pular', 'lento'],
-      texto: "Transformando sua necessidade em regras seguras e acessíveis...",
-      duracao: 40000 // 40 segundos
-    },
-    {
-      emojis: ['⚙️', '🔧'],
-      classes: ['lento', 'lento'],
-      texto: "Ativando modo offline... Ativando voz realista... Configurando câmera local...",
-      duracao: 50000 // 50 segundos
-    },
-    {
-      emojis: ['💻', '✨'],
-      classes: ['brilhar', 'brilhar'],
-      texto: "Escrevendo a lógica... Testando segurança dos dados... Verificando acessibilidade...",
-      duracao: 60000 // 60 segundos
-    },
-    {
-      emojis: ['📦', '🔒'],
-      classes: ['pular', 'lento'],
-      texto: "Compactando para ficar leve (2MB)... Verificando acessibilidade... Pronto!",
-      duracao: 30000 // 30 segundos
-    }
+    { emojis:['📖','✍️'], classes:['pular','lento'], texto:"Transformando sua necessidade em regras seguras e acessíveis...", duracao:40000 },
+    { emojis:['⚙️','🔧'], classes:['lento','lento'], texto:"Ativando modo offline... Ativando voz realista... Configurando câmera local...", duracao:50000 },
+    { emojis:['💻','✨'], classes:['brilhar','brilhar'], texto:"Escrevendo a lógica... Testando segurança dos dados... Verificando acessibilidade...", duracao:60000 },
+    { emojis:['📦','🔒'], classes:['pular','lento'], texto:"Compactando para ficar leve (2MB)... Verificando acessibilidade... Pronto!", duracao:30000 }
   ];
 
   function iniciarOficina() {
     const nome = document.getElementById('nome').value.trim();
-    const zap = document.getElementById('zap').value.replace(/\D/g,'');
-    if (!nome || zap.length < 10) {
-      alert('Preciso do seu nome e um WhatsApp válido pra continuar.');
-      return;
-    }
+    if (!nome) { alert('Preciso do seu nome pra continuar.'); return; }
+    if (!zapValido()) { alert('Confira o WhatsApp: DDD (2 números) e o número (9 números).'); return; }
 
     esconderTodos();
     document.getElementById('oficina').classList.remove('oculto');
-    
+
     let etapaAtual = 0;
-    let tempoTotal = etapas.reduce((sum, e) => sum + e.duracao, 0);
+    const tempoTotal = etapas.reduce((s,e)=>s+e.duracao,0);
     let tempoDecorrido = 0;
 
     function executarEtapa() {
-      if (etapaAtual >= etapas.length) {
-        finalizarOficina();
-        return;
-      }
-
+      if (etapaAtual >= etapas.length) { finalizarOficina(); return; }
       const etapa = etapas[etapaAtual];
       const container = document.getElementById('animacao-container');
-      const texto = document.getElementById('oficina-texto');
-      const indicador = document.getElementById('etapa-indicador');
-      const barra = document.getElementById('barra');
-
-      // Monta emojis animados
       container.innerHTML = '';
-      etapa.emojis.forEach((emoji, i) => {
+      etapa.emojis.forEach((emoji,i)=>{
         const span = document.createElement('span');
         span.className = 'emoji-animado ' + etapa.classes[i];
         span.textContent = emoji;
         container.appendChild(span);
       });
-
-      texto.textContent = etapa.texto;
-      indicador.textContent = `Etapa ${etapaAtual + 1} de ${etapas.length}`;
-
-      // Anima barra de progresso
-      const progressoAnterior = (tempoDecorrido / tempoTotal) * 100;
-      const progressoFinal = ((tempoDecorrido + etapa.duracao) / tempoTotal) * 100;
-      
-      setTimeout(() => {
-        barra.style.width = progressoFinal + '%';
-      }, 100);
-
-      // Avança para próxima etapa
-      setTimeout(() => {
-        tempoDecorrido += etapa.duracao;
-        etapaAtual++;
-        executarEtapa();
-      }, etapa.duracao);
+      document.getElementById('oficina-texto').textContent = etapa.texto;
+      document.getElementById('etapa-indicador').textContent = `Etapa ${etapaAtual+1} de ${etapas.length}`;
+      const progressoFinal = ((tempoDecorrido + etapa.duracao)/tempoTotal)*100;
+      setTimeout(()=>{ document.getElementById('barra').style.width = progressoFinal + '%'; },100);
+      setTimeout(()=>{ tempoDecorrido += etapa.duracao; etapaAtual++; executarEtapa(); }, etapa.duracao);
     }
-
     executarEtapa();
   }
 
   function finalizarOficina() {
     const nome = document.getElementById('nome').value;
-    const zap = document.getElementById('zap').value.replace(/\D/g,'');
+    const zap = montarZap();
     const r1 = document.getElementById('resposta1').value;
     const r2 = document.getElementById('resposta2').value;
-
     const msg = "Oi, Laços Social! Meu nome é " + nome +
                 ".\nEu busco: " + r1 +
                 ".\nE se fosse só meu, seria: " + r2 +
-                ".\nQuero criar meu app.";
-
-    const numeroPlataforma = "55SEUNUMEROAQUI"; // TROQUE PELO SEU NÚMERO
-    const link = "https://wa.me/" + numeroPlataforma + "?text=" + encodeURIComponent(msg);
+                ".\nQuero criar meu app. (WhatsApp do usuário: +" + zap + ")";
+    const link = "https://wa.me/" + NUMERO_PLATAFORMA + "?text=" + encodeURIComponent(msg);
 
     esconderTodos();
     document.getElementById('mensagem-final').innerHTML =
       'Oi, <strong>' + nome + '</strong>! 👋<br>' +
       'Seu app foi preparado com todo cuidado.<br>' +
       'Toque no botão abaixo pra enviar seu pedido.';
-
     const bloco = document.getElementById('bloco5');
     bloco.classList.remove('oculto');
-
     const botao = document.createElement('a');
-    botao.href = link;
-    botao.target = "_blank";
+    botao.href = link; botao.target = "_blank";
     botao.className = "botao-continuar";
     botao.style.textDecoration = "none";
     botao.style.display = "block";
