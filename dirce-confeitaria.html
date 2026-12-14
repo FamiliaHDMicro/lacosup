@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confeitaria da Dirce - Precificação Inteligente</title>
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --roxo: #6A1B9A;
+    --roxo-claro: #9C27B0;
+    --dourado: #D4AF37;
+    --rosa-bebe: #FFD1DC;
+    --rosa-claro: #FFF5F7;
+    --verde: #2E7D32;
+    --amarelo: #F9A825;
+    --vermelho: #C62828;
+    --texto: #333;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: Arial, sans-serif;
+    background: var(--rosa-claro);
+    color: var(--texto);
+    line-height: 1.6;
+    padding-bottom: 80px;
+    font-size: 18px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--roxo), var(--roxo-claro));
+    color: #fff;
+    padding: 20px 16px;
+    text-align: center;
+    border-bottom: 4px solid var(--dourado);
+  }
+  header h1 { font-size: 26px; margin-bottom: 4px; }
+  header p { font-size: 16px; opacity: 0.95; }
+  .menu {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 20px 16px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .menu-btn {
+    background: #fff;
+    border: 3px solid var(--dourado);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(106, 27, 154, 0.1);
+    transition: transform 0.2s;
+    position: relative;
+  }
+  .menu-btn:active { transform: scale(0.98); }
+  .menu-btn .emoji { font-size: 50px; display: block; margin-bottom: 10px; }
+  .menu-btn .titulo { font-size: 20px; font-weight: bold; color: var(--roxo); }
+  .menu-btn .desc { font-size: 15px; color: #666; margin-top: 6px; }
+  .badge-alerta {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--vermelho);
+    color: #fff;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  .tela { display: none; padding: 20px 16px; max-width: 600px; margin: 0 auto; }
+  .tela.ativa { display: block; }
+  .card {
+    background: #fff;
+    border: 2px solid var(--rosa-bebe);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    color: var(--roxo);
+    font-size: 22px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid var(--dourado);
+    padding-bottom: 8px;
+  }
+  .campo { margin-bottom: 14px; }
+  .campo label {
+    display: block;
+    font-weight: bold;
+    color: var(--roxo);
+    margin-bottom: 6px;
+    font-size: 17px;
+  }
+  .campo input, .campo select {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid var(--rosa-bebe);
+    border-radius: 8px;
+    font-size: 17px;
+  }
+  .campo input:focus, .campo select:focus { outline: none; border-color: var(--roxo); }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .btn-roxo { background: var(--roxo); color: #fff; }
+  .btn-dourado { background: var(--dourado); color: #fff; }
+  .btn-rosa { background: var(--rosa-bebe); color: var(--roxo); }
+  .btn-verde { background: var(--verde); color: #fff; }
+  .btn:active { opacity: 0.9; }
+  .lista-item {
+    background: var(--rosa-claro);
+    border-left: 4px solid var(--dourado);
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .lista-item strong { color: var(--roxo); font-size: 17px; }
+  .lista-item span { color: #666; font-size: 15px; }
+  .btn-remover {
+    background: #ff4444;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .scanner-box {
+    background: #000;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+    display: none;
+  }
+  .scanner-box.ativo { display: block; }
+  #reader { width: 100%; }
+  .resultado {
+    background: linear-gradient(135deg, var(--roxo), var(--roxo-claro));
+    color: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    margin-top: 20px;
+  }
+  .resultado .valor { font-size: 36px; font-weight: bold; color: var(--dourado); margin: 10px 0; }
+  
+  /* RÓTULO */
+  .rotulo-preview {
+    background: #fff;
+    border: 2px dashed var(--dourado);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .rotulo-box {
+    background: #fff;
+    border: 1px solid #333;
+    padding: 16px;
+    border-radius: 8px;
+    display: inline-block;
+    min-width: 280px;
+  }
+  .rotulo-nome { font-size: 22px; font-weight: bold; color: var(--roxo); margin-bottom: 8px; }
+  .rotulo-info { font-size: 16px; color: #333; margin: 4px 0; }
+  .rotulo-validade { font-size: 18px; font-weight: bold; color: var(--vermelho); margin: 8px 0; }
+  .rotulo-peso { font-size: 20px; font-weight: bold; color: var(--roxo); margin: 8px 0; }
+  #codigo-barras { margin: 12px auto; display: block; }
+  
+  /* VALIDADE */
+  .validade-item {
+    background: #fff;
+    border-left: 6px solid var(--verde);
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .validade-item.amarelo { border-left-color: var(--amarelo); }
+  .validade-item.vermelho { border-left-color: var(--vermelho); background: #FFF5F5; }
+  .validade-item strong { color: var(--roxo); font-size: 17px; display: block; }
+  .validade-item span { font-size: 14px; color: #666; }
+  .validade-dias { font-weight: bold; float: right; }
+  
+  .btn-tts {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--dourado);
+    color: #fff;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    z-index: 100;
+  }
+  footer { text-align: center; padding: 20px; color: #777; font-size: 14px; }
+  footer a { color: var(--roxo); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧁 Confeitaria da Dirce</h1>
+  <p>Precificação inteligente de doces e bolos</p>
+</header>
+
+<!-- MENU PRINCIPAL -->
+<div class="tela ativa" id="tela-menu">
+  <div class="menu">
+    <div class="menu-btn" onclick="mostrarTela('ingredientes')">
+      <span class="emoji">🥚</span>
+      <div class="titulo">Ingredientes</div>
+      <div class="desc">Cadastre com código de barras</div>
+    </div>
+    <div class="menu-btn" onclick="mostrarTela('receitas')">
+      <span class="emoji">📖</span>
+      <div class="titulo">Receitas</div>
+      <div class="desc">Monte suas receitas</div>
+    </div>
+    <div class="menu-btn" onclick="mostrarTela('calcular')">
+      <span class="emoji">💰</span>
+      <div class="titulo">Calcular Preço</div>
+      <div class="desc">Descubra o valor de venda</div>
+    </div>
+    <div class="menu-btn" onclick="mostrarTela('validade')">
+      <span class="emoji">📅</span>
+      <div class="titulo">Controle de Validade</div>
+      <div class="desc">O que está vencendo?</div>
+      <span class="badge-alerta oculto" id="badge-validade">0</span>
+    </div>
+    <div class="menu-btn" onclick="mostrarTela('rotulos')">
+      <span class="emoji">🏷️</span>
+      <div class="titulo">Criar Rótulos</div>
+      <div class="desc">Código de barras + peso + validade</div>
+    </div>
+  </div>
+</div>
+
+<!-- TELA INGREDIENTES -->
+<div class="tela" id="tela-ingredientes">
+  <div class="card">
+    <h2>🥚 Cadastrar Ingrediente</h2>
+    <div class="campo">
+      <label>Código de Barras</label>
+      <input type="text" id="ing-codigo" placeholder="Escaneie ou digite">
+      <button class="btn btn-rosa" onclick="toggleScanner()">📷 Escanear Código</button>
+    </div>
+    <div class="scanner-box" id="scanner-box"><div id="reader"></div>
+      <button class="btn btn-rosa" onclick="pararScanner()">Fechar Câmera</button>
+    </div>
+    <div class="campo">
+      <label>Nome do Ingrediente</label>
+      <input type="text" id="ing-nome" placeholder="Ex: Farinha de trigo">
+    </div>
+    <div class="campo">
+      <label>Preço (R$)</label>
+      <input type="number" id="ing-preco" step="0.01" placeholder="0,00">
+    </div>
+    <div class="campo">
+      <label>Quantidade (kg ou unidade)</label>
+      <input type="number" id="ing-qtd" step="0.01" placeholder="Ex: 1.0 (1kg)">
+    </div>
+    <button class="btn btn-roxo" onclick="salvarIngrediente()">💾 Salvar Ingrediente</button>
+    <button class="btn btn-rosa" onclick="mostrarTela('menu')">↩ Voltar ao Menu</button>
+  </div>
+  <div class="card">
+    <h2>📦 Ingredientes Cadastrados</h2>
+    <div id="lista-ingredientes"></div>
+  </div>
+</div>
+
+<!-- TELA RECEITAS -->
+<div class="tela" id="tela-receitas">
+  <div class="card">
+    <h2>📖 Criar Receita</h2>
+    <div class="campo">
+      <label>Nome da Receita</label>
+      <input type="text" id="rec-nome" placeholder="Ex: Bolo de Chocolate">
+    </div>
+    <div class="campo">
+      <label>Adicionar Ingrediente</label>
+      <select id="rec-ingrediente"></select>
+    </div>
+    <div class="campo">
+      <label>Quantidade Usada</label>
+      <input type="number" id="rec-qtd" step="0.01" placeholder="Ex: 0.2 (200g)">
+    </div>
+    <button class="btn btn-dourado" onclick="adicionarIngredienteReceita()">➕ Adicionar à Receita</button>
+    <div id="lista-receita-atual" style="margin-top: 16px;"></div>
+    <button class="btn btn-roxo" onclick="salvarReceita()" style="margin-top: 16px;">💾 Salvar Receita</button>
+    <button class="btn btn-rosa" onclick="mostrarTela('menu')">↩ Voltar ao Menu</button>
+  </div>
+  <div class="card">
+    <h2>📚 Receitas Salvas</h2>
+    <div id="lista-receitas"></div>
+  </div>
+</div>
+
+<!-- TELA CALCULAR -->
+<div class="tela" id="tela-calcular">
+  <div class="card">
+    <h2>💰 Calcular Preço de Venda</h2>
+    <div class="campo">
+      <label>Escolha a Receita</label>
+      <select id="calc-receita"></select>
+    </div>
+    <div class="campo">
+      <label>Margem de Lucro (%)</label>
+      <input type="number" id="calc-margem" value="100" placeholder="100">
+    </div>
+    <button class="btn btn-dourado" onclick="calcularPreco()">🧮 Calcular</button>
+    <div id="resultado-calc" style="margin-top: 20px;"></div>
+    <button class="btn btn-rosa" onclick="mostrarTela('menu')">↩ Voltar ao Menu</button>
+  </div>
+</div>
+
+<!-- TELA VALIDADE (NOVA) -->
+<div class="tela" id="tela-validade">
+  <div class="card">
+    <h2>📅 Controle de Validade</h2>
+    <p style="color:#666; margin-bottom:16px;">Produtos ordenados do que vence primeiro pro que vence depois.</p>
+    <div id="lista-validade"></div>
+    <button class="btn btn-rosa" onclick="mostrarTela('menu')">↩ Voltar ao Menu</button>
+  </div>
+</div>
+
+<!-- TELA RÓTULOS (NOVA) -->
+<div class="tela" id="tela-rotulos">
+  <div class="card">
+    <h2>🏷️ Criar Rótulo</h2>
+    
+    <div class="campo">
+      <label>Produto (do cadastro)</label>
+      <select id="rot-produto" onchange="preencherRotulo()"></select>
+    </div>
+    
+    <div class="campo">
+      <label>Ou digite um nome novo</label>
+      <input type="text" id="rot-nome-novo" placeholder="Ex: Brigadeiro Gourmet">
+    </div>
+    
+    <div class="campo">
+      <label>Peso (da balança, em gramas)</label>
+      <input type="number" id="rot-peso" placeholder="Ex: 500">
+    </div>
+    
+    <div class="campo">
+      <label>Data de Fabricação</label>
+      <input type="date" id="rot-fabricacao">
+    </div>
+    
+    <div class="campo">
+      <label>Validade (dias)</label>
+      <input type="number" id="rot-validade-dias" value="7" placeholder="7">
+    </div>
+    
+    <div class="campo">
+      <label>Código (interno)</label>
+      <input type="text" id="rot-codigo" placeholder="Ex: DIRCE001">
+    </div>
+    
+    <button class="btn btn-dourado" onclick="gerarRotulo()">🏷️ Gerar Rótulo</button>
+    <button class="btn btn-rosa" onclick="mostrarTela('menu')">↩ Voltar ao Menu</button>
+  </div>
+  
+  <div class="card" id="card-rotulo" style="display:none;">
+    <h2>👁️ Pré-visualização do Rótulo</h2>
+    <div class="rotulo-preview">
+      <div class="rotulo-box" id="rotulo-box">
+        <div class="rotulo-nome" id="rot-view-nome">Nome do Produto</div>
+        <div class="rotulo-peso" id="rot-view-peso">Peso: 0g</div>
+        <div class="rotulo-info" id="rot-view-fabricacao">Fabricado em: --/--/----</div>
+        <div class="rotulo-validade" id="rot-view-validade">Validade: --/--/----</div>
+        <div class="rotulo-info" id="rot-view-codigo">Cód: ---</div>
+        <svg id="codigo-barras"></svg>
+      </div>
+    </div>
+    <button class="btn btn-verde" onclick="baixarRotulo()">📥 Baixar Rótulo (Imagem)</button>
+    <button class="btn btn-rosa" onclick="imprimirRotulo()">🖨️ Imprimir</button>
+  </div>
+</div>
+
+<button class="btn-tts" onclick="lerTela()">🔊</button>
+
+<footer>Feito com 💜 por <a href="https://lacosup.pages.dev" target="_blank">Laços Social</a></footer>
+
+<script>
+  let scanner = null;
+  let ingredientesAtuaisReceita = [];
+
+  function mostrarTela(tela) {
+    document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+    document.getElementById('tela-' + tela).classList.add('ativa');
+    if (tela === 'ingredientes') atualizarListaIngredientes();
+    if (tela === 'receitas') { atualizarSelectIngredientes(); atualizarListaReceitas(); }
+    if (tela === 'calcular') atualizarSelectReceitas();
+    if (tela === 'validade') atualizarValidade();
+    if (tela === 'rotulos') { atualizarSelectProdutos(); definirDataHoje(); }
+    if (tela === 'menu') atualizarBadgeValidade();
+  }
+
+  function atualizarBadgeValidade() {
+    const produtos = JSON.parse(localStorage.getItem('produtosDirce') || '[]');
+    const hoje = new Date();
+    let alertas = 0;
+    produtos.forEach(p => {
+      const venc = new Date(p.validade);
+      const dias = Math.ceil((venc - hoje) / (1000*60*60*24));
+      if (dias <= 3 && dias >= 0) alertas++;
+    });
+    const badge = document.getElementById('badge-validade');
+    if (alertas > 0) {
+      badge.textContent = alertas;
+      badge.classList.remove('oculto');
+    } else {
+      badge.classList.add('oculto');
+    }
+  }
+
+  // === SCANNER ===
+  function toggleScanner() {
+    const box = document.getElementById('scanner-box');
+    if (box.classList.contains('ativo')) pararScanner();
+    else { box.classList.add('ativo'); iniciarScanner(); }
+  }
+  function iniciarScanner() {
+    scanner = new Html5Qrcode("reader");
+    scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 150 } },
+      (codigo) => { document.getElementById('ing-codigo').value = codigo; pararScanner(); alert('✅ Código lido: ' + codigo); },
+      (erro) => {}
+    ).catch(erro => alert('Erro ao abrir câmera: ' + erro));
+  }
+  function pararScanner() {
+    if (scanner) { scanner.stop().then(() => { scanner.clear(); scanner = null; }); }
+    document.getElementById('scanner-box').classList.remove('ativo');
+  }
+
+  // === INGREDIENTES ===
+  function salvarIngrediente() {
+    const codigo = document.getElementById('ing-codigo').value;
+    const nome = document.getElementById('ing-nome').value.trim();
+    const preco = parseFloat(document.getElementById('ing-preco').value);
+    const qtd = parseFloat(document.getElementById('ing-qtd').value);
+    if (!nome || !preco || !qtd) { alert('Preencha nome, preço e quantidade!'); return; }
+    const ingrediente = { id: Date.now(), codigo, nome, preco, qtd };
+    let ingredientes = JSON.parse(localStorage.getItem('ingredientesDirce') || '[]');
+    ingredientes.push(ingrediente);
+    localStorage.setItem('ingredientesDirce', JSON.stringify(ingredientes));
+    document.getElementById('ing-codigo').value = '';
+    document.getElementById('ing-nome').value = '';
+    document.getElementById('ing-preco').value = '';
+    document.getElementById('ing-qtd').value = '';
+    atualizarListaIngredientes();
+    alert('✅ Ingrediente salvo!');
+  }
+  function atualizarListaIngredientes() {
+    const ingredientes = JSON.parse(localStorage.getItem('ingredientesDirce') || '[]');
+    const lista = document.getElementById('lista-ingredientes');
+    if (ingredientes.length === 0) { lista.innerHTML = '<p style="color:#666; text-align:center;">Nenhum ingrediente cadastrado.</p>'; return; }
+    lista.innerHTML = ingredientes.map(ing => `
+      <div class="lista-item">
+        <div><strong>${ing.nome}</strong><br><span>R$ ${ing.preco.toFixed(2)} / ${ing.qtd}kg</span></div>
+        <button class="btn-remover" onclick="removerIngrediente(${ing.id})">🗑️</button>
+      </div>`).join('');
+  }
+  function removerIngrediente(id) {
+    let ingredientes = JSON.parse(localStorage.getItem('ingredientesDirce') || '[]');
+    ingredientes = ingredientes.filter(i => i.id !== id);
+    localStorage.setItem('ingredientesDirce', JSON.stringify(ingredientes));
+    atualizarListaIngredientes();
+  }
+
+  // === RECEITAS ===
+  function atualizarSelectIngredientes() {
+    const ingredientes = JSON.parse(localStorage.getItem('ingredientesDirce') || '[]');
+    const select = document.getElementById('rec-ingrediente');
+    select.innerHTML = '<option value="">Selecione...</option>';
+    ingredientes.forEach(ing => { select.innerHTML += `<option value="${ing.id}">${ing.nome} - R$ ${ing.preco.toFixed(2)}</option>`; });
+  }
+  function adicionarIngredienteReceita() {
+    const ingId = parseInt(document.getElementById('rec-ingrediente').value);
+    const qtd = parseFloat(document.getElementById('rec-qtd').value);
+    if (!ingId || !qtd) { alert('Selecione um ingrediente e a quantidade!'); return; }
+    const ingredientes = JSON.parse(localStorage.getItem('ingredientesDirce') || '[]');
+    const ing = ingredientes.find(i => i.id === ingId);
+    ingredientesAtuaisReceita.push({ ...ing, qtdUsada: qtd });
+    atualizarListaReceitaAtual();
+    document.getElementById('rec-ingrediente').value = '';
+    document.getElementById('rec-qtd').value = '';
+  }
+  function atualizarListaReceitaAtual() {
+    const lista = document.getElementById('lista-receita-atual');
+    if (ingredientesAtuaisReceita.length === 0) { lista.innerHTML = '<p style="color:#666;">Nenhum ingrediente adicionado.</p>'; return; }
+    let custoTotal = 0;
+    lista.innerHTML = ingredientesAtuaisReceita.map((ing, i) => {
+      const custo = (ing.preco / ing.qtd) * ing.qtdUsada;
+      custoTotal += custo;
+      return `<div class="lista-item"><div><strong>${ing.nome}</strong><br><span>${ing.qtdUsada}kg = R$ ${custo.toFixed(2)}</span></div>
+        <button class="btn-remover" onclick="removerIngredienteReceita(${i})">🗑️</button></div>`;
+    }).join('') + `<div style="text-align:right; margin-top:10px; font-weight:bold; color:#6A1B9A;">Custo: R$ ${custoTotal.toFixed(2)}</div>`;
+  }
+  function removerIngredienteReceita(i) { ingredientesAtuaisReceita.splice(i, 1); atualizarListaReceitaAtual(); }
+  function salvarReceita() {
+    const nome = document.getElementById('rec-nome').value.trim();
+    if (!nome || ingredientesAtuaisReceita.length === 0) { alert('Dê um nome à receita e adicione ingredientes!'); return; }
+    let custoTotal = 0;
+    ingredientesAtuaisReceita.forEach(ing => { custoTotal += (ing.preco / ing.qtd) * ing.qtdUsada; });
+    const receita = { id: Date.now(), nome, ingredientes: [...ingredientesAtuaisReceita], custo: custoTotal };
+    let receitas = JSON.parse(localStorage.getItem('receitasDirce') || '[]');
+    receitas.push(receita);
+    localStorage.setItem('receitasDirce', JSON.stringify(receitas));
+    document.getElementById('rec-nome').value = '';
+    ingredientesAtuaisReceita = [];
+    atualizarListaReceitaAtual();
+    atualizarListaReceitas();
+    alert('✅ Receita salva!');
+  }
+  function atualizarListaReceitas() {
+    const receitas = JSON.parse(localStorage.getItem('receitasDirce') || '[]');
+    const lista = document.getElementById('lista-receitas');
+    if (receitas.length === 0) { lista.innerHTML = '<p style="color:#666; text-align:center;">Nenhuma receita salva.</p>'; return; }
+    lista.innerHTML = receitas.map(rec => `<div class="lista-item"><div><strong>${rec.nome}</strong><br><span>Custo: R$ ${rec.custo.toFixed(2)}</span></div></div>`).join('');
+  }
+
+  // === CALCULAR ===
+  function atualizarSelectReceitas() {
+    const receitas = JSON.parse(localStorage.getItem('receitasDirce') || '[]');
+    const select = document.getElementById('calc-receita');
+    select.innerHTML = '<option value="">Selecione...</option>';
+    receitas.forEach(rec => { select.innerHTML += `<option value="${rec.id}">${rec.nome} - R$ ${rec.custo.toFixed(2)}</option>`; });
+  }
+  function calcularPreco() {
+    const recId = parseInt(document.getElementById('calc-receita').value);
+    const margem = parseFloat(document.getElementById('calc-margem').value);
+    if (!recId || !margem) { alert('Selecione uma receita e a margem!'); return; }
+    const receitas = JSON.parse(localStorage.getItem('receitasDirce') || '[]');
+    const rec = receitas.find(r => r.id === recId);
+    const custo = rec.custo;
+    const lucro = custo * (margem / 100);
+    const precoVenda = custo + lucro;
+    document.getElementById('resultado-calc').innerHTML = `
+      <div class="resultado">
+        <div style="font-size:18px;">Custo da Receita</div><div class="valor">R$ ${custo.toFixed(2)}</div>
+        <div style="font-size:18px;">Lucro (${margem}%)</div><div class="valor">R$ ${lucro.toFixed(2)}</div>
+        <div style="font-size:20px; margin-top:16px;">💰 Preço de Venda</div>
+        <div class="valor" style="font-size:42px;">R$ ${precoVenda.toFixed(2)}</div>
+      </div>`;
+  }
+
+  // === VALIDADE (NOVO) ===
+  function atualizarValidade() {
+    const produtos = JSON.parse(localStorage.getItem('produtosDirce') || '[]');
+    const lista = document.getElementById('lista-validade');
+    if (produtos.length === 0) { lista.innerHTML = '<p style="color:#666; text-align:center;">Nenhum produto cadastrado. Crie rótulos primeiro!</p>'; return; }
+    
+    const hoje = new Date();
+    hoje.setHours(0,0,0,0);
+    
+    produtos.sort((a,b) => new Date(a.validade) - new Date(b.validade));
+    
+    lista.innerHTML = produtos.map(p => {
+      const venc = new Date(p.validade);
+      const dias = Math.ceil((venc - hoje) / (1000*60*60*24));
+      let classe = '';
+      let textoDias = '';
+      if (dias < 0) { classe = 'vermelho'; textoDias = `VENCIDO há ${Math.abs(dias)} dia(s)`; }
+      else if (dias === 0) { classe = 'vermelho'; textoDias = 'VENCE HOJE!'; }
+      else if (dias <= 3) { classe = 'amarelo'; textoDias = `Vence em ${dias} dia(s)`; }
+      else { textoDias = `Vence em ${dias} dias`; }
+      
+      return `<div class="validade-item ${classe}">
+        <strong>${p.nome} <span class="validade-dias">${textoDias}</span></strong>
+        <span>Peso: ${p.peso}g • Validade: ${formatarData(p.validade)}</span>
+      </div>`;
+    }).join('');
+  }
+  
+  function formatarData(dataStr) {
+    if (!dataStr) return '--/--/----';
+    const d = dataStr.split('-');
+    return `${d[2]}/${d[1]}/${d[0]}`;
+  }
+
+  // === RÓTULOS (NOVO) ===
+  function atualizarSelectProdutos() {
+    const produtos = JSON.parse(localStorage.getItem('produtosDirce') || '[]');
+    const receitas = JSON.parse(localStorage.getItem('receitasDirce') || '[]');
+    const select = document.getElementById('rot-produto');
+    select.innerHTML = '<option value="">-- Produto novo --</option>';
+    receitas.forEach(r => { select.innerHTML += `<option value="receita-${r.id}">📖 ${r.nome}</option>`; });
+    produtos.forEach(p => { select.innerHTML += `<option value="produto-${p.id}">🏷️ ${p.nome} (existente)</option>`; });
+  }
+  
+  function definirDataHoje() {
+    const hoje = new Date().toISOString().split('T')[0];
+    document.getElementById('rot-fabricacao').value = hoje;
+  }
+  
+  function preencherRotulo() {
+    const val = document.getElementById('rot-produto').value;
+    if (!val) return;
+    if (val.startsWith('receita-')) {
+      const id = parseInt(val.replace('receita-',''));
+      const receitas = JSON.parse(localStorage.getItem('receitasDirce') || '[]');
+      const r = receitas.find(x => x.id === id);
+      if (r) document.getElementById('rot-nome-novo').value = r.nome;
+    } else if (val.startsWith('produto-')) {
+      const id = parseInt(val.replace('produto-',''));
+      const produtos = JSON.parse(localStorage.getItem('produtosDirce') || '[]');
+      const p = produtos.find(x => x.id === id);
+      if (p) document.getElementById('rot-nome-novo').value = p.nome;
+    }
+  }
+  
+  function gerarRotulo() {
+    const nome = document.getElementById('rot-nome-novo').value.trim();
+    const peso = document.getElementById('rot-peso').value;
+    const fabricacao = document.getElementById('rot-fabricacao').value;
+    const diasValidade = parseInt(document.getElementById('rot-validade-dias').value);
+    const codigo = document.getElementById('rot-codigo').value.trim();
+    
+    if (!nome || !peso || !fabricacao || !diasValidade || !codigo) {
+      alert('Preencha todos os campos!');
+      return;
+    }
+    
+    // Calcula data de validade
+    const fab = new Date(fabricacao);
+    const venc = new Date(fab);
+    venc.setDate(venc.getDate() + diasValidade);
+    const vencStr = venc.toISOString().split('T')[0];
+    
+    // Preenche preview
+    document.getElementById('rot-view-nome').textContent = nome;
+    document.getElementById('rot-view-peso').textContent = `Peso: ${peso}g`;
+    document.getElementById('rot-view-fabricacao').textContent = `Fabricado em: ${formatarData(fabricacao)}`;
+    document.getElementById('rot-view-validade').textContent = `Validade: ${formatarData(vencStr)}`;
+    document.getElementById('rot-view-codigo').textContent = `Cód: ${codigo}`;
+    
+    // Gera código de barras
+    try {
+      JsBarcode("#codigo-barras", codigo, {
+        format: "CODE128",
+        width: 2,
+        height: 60,
+        displayValue: true,
+        fontSize: 16,
+        margin: 10
+      });
+    } catch(e) {
+      alert('Código inválido para código de barras. Use letras e números sem espaços.');
+      return;
+    }
+    
+    document.getElementById('card-rotulo').style.display = 'block';
+    
+    // Salva no banco de produtos
+    const produto = {
+      id: Date.now(),
+      nome, peso, fabricacao, validade: vencStr, codigo, diasValidade
+    };
+    let produtos = JSON.parse(localStorage.getItem('produtosDirce') || '[]');
+    produtos.push(produto);
+    localStorage.setItem('produtosDirce', JSON.stringify(produtos));
+    
+    alert('✅ Rótulo gerado e produto salvo!');
+  }
+  
+  function baixarRotulo() {
+    const rotuloBox = document.getElementById('rotulo-box');
+    html2canvas(rotuloBox, { scale: 2, backgroundColor: '#fff' }).then(canvas => {
+      const link = document.createElement('a');
+      link.download = `rotulo-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  }
+  
+  function imprimirRotulo() {
+    const rotuloBox = document.getElementById('rotulo-box').outerHTML;
+    const janela = window.open('', '_blank');
+    janela.document.write(`
+      <html><head><title>Rótulo</title>
+      <style>body{display:flex;justify-content:center;padding:20px;font-family:Arial;} 
+      .rotulo-box{border:1px solid #333;padding:16px;border-radius:8px;text-align:center;}
+      .rotulo-nome{font-size:22px;font-weight:bold;color:#6A1B9A;margin-bottom:8px;}
+      .rotulo-info{font-size:16px;color:#333;margin:4px 0;}
+      .rotulo-validade{font-size:18px;font-weight:bold;color:#C62828;margin:8px 0;}
+      .rotulo-peso{font-size:20px;font-weight:bold;color:#6A1B9A;margin:8px 0;}</style>
+      </head><body>${rotuloBox}</body></html>
+    `);
+    janela.document.close();
+    janela.print();
+  }
+
+  // === TTS ===
+  function lerTela() {
+    const telaAtiva = document.querySelector('.tela.ativa');
+    const texto = telaAtiva.innerText;
+    const utterance = new SpeechSynthesisUtterance(texto);
+    utterance.lang = 'pt-BR';
+    utterance.rate = 0.9;
+    speechSynthesis.speak(utterance);
+  }
+
+  // Inicialização
+  atualizarBadgeValidade();
+</script>
+
+</body>
+</html>
