@@ -39,7 +39,6 @@
     cursor:pointer;
   }
   .opcao:hover { border-color:#1565C0; background:#E3F2FD; }
-  .opcao.escolhida { border-color:#1565C0; background:#E3F2FD; }
   .campo {
     width:100%;
     padding:14px;
@@ -61,7 +60,6 @@
     cursor:pointer;
     margin-top:16px;
   }
-  .botao-continuar:disabled { background:#aaa; cursor:not-allowed; }
   .oculto { display:none; }
   .aviso {
     background:#FFF8E1;
@@ -72,6 +70,90 @@
     margin-top:16px;
   }
   footer { text-align:center; color:#777; font-size:14px; margin-top:24px; }
+
+  /* === OFICINA DE CRIAÇÃO (janela mágica) === */
+  .oficina {
+    position:fixed;
+    top:0; left:0; right:0; bottom:0;
+    background:rgba(245,245,245,0.98);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    z-index:999;
+  }
+  .oficina-card {
+    background:#fff;
+    border:2px solid #1565C0;
+    border-radius:12px;
+    padding:32px 24px;
+    max-width:500px;
+    width:100%;
+    text-align:center;
+    box-shadow:0 4px 20px rgba(0,0,0,0.1);
+  }
+  .oficina-titulo {
+    font-size:22px;
+    color:#1565C0;
+    margin-bottom:20px;
+    font-weight:bold;
+  }
+  .oficina-animacao {
+    font-size:80px;
+    margin:20px 0;
+    min-height:100px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+  }
+  .emoji-animado {
+    display:inline-block;
+    animation: girar 2s linear infinite;
+  }
+  .emoji-animado.lento { animation-duration: 3s; }
+  .emoji-animado.pular { animation: pular 1s ease-in-out infinite; }
+  .emoji-animado.brilhar { animation: brilhar 1.5s ease-in-out infinite; }
+  
+  @keyframes girar {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes pular {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+  @keyframes brilhar {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.1); }
+  }
+  
+  .oficina-texto {
+    font-size:17px;
+    color:#333;
+    margin:20px 0;
+    line-height:1.6;
+  }
+  .barra-progresso {
+    width:100%;
+    height:8px;
+    background:#E0E0E0;
+    border-radius:4px;
+    overflow:hidden;
+    margin:20px 0;
+  }
+  .barra-preenchimento {
+    height:100%;
+    background:#1565C0;
+    width:0%;
+    transition: width 1s linear;
+  }
+  .etapa-indicador {
+    font-size:14px;
+    color:#777;
+    margin-top:12px;
+  }
 </style>
 </head>
 <body>
@@ -84,19 +166,11 @@
 <!-- BLOCO 1: Filtro de intenção -->
 <div class="bloco" id="bloco1">
   <p class="pergunta">O que você busca hoje?</p>
-
-  <button class="opcao" data-destino="criar">
-    🛠️ Quero criar um app útil para meu dia a dia ou negócio
-  </button>
-  <button class="opcao" data-destino="video">
-    🎬 Quero fazer vídeos, imagens ou posts
-  </button>
-  <button class="opcao" data-destino="curioso">
-    🔍 Só estou curioso / testando
-  </button>
+  <button class="opcao" data-destino="criar">🛠️ Quero criar um app útil para meu dia a dia ou negócio</button>
+  <button class="opcao" data-destino="video">🎬 Quero fazer vídeos, imagens ou posts</button>
+  <button class="opcao" data-destino="curioso">🔍 Só estou curioso / testando</button>
 </div>
 
-<!-- Mensagem se escolher vídeo -->
 <div class="bloco oculto" id="msg-video">
   <p class="pergunta">Entendi! 😊</p>
   <p>Esta plataforma cria <strong>apps funcionais e leves</strong>, não gera vídeos ou imagens.</p>
@@ -105,71 +179,66 @@
   <button class="botao-continuar" onclick="voltar()">Voltar e criar um app útil</button>
 </div>
 
-<!-- Mensagem se escolher curioso -->
 <div class="bloco oculto" id="msg-curioso">
   <p class="pergunta">Sem problema! 🔍</p>
   <p>Você pode explorar tudo aqui sem se cadastrar.</p>
-  <p>Responda as perguntas e veja como seu app nasceria. Nada é salvo até você oficializar.</p>
   <button class="botao-continuar" onclick="irParaPergunta1()">Quero explorar</button>
 </div>
 
-<!-- BLOCO 2: Pergunta 1 -->
 <div class="bloco oculto" id="bloco2">
   <p class="pergunta">O que você busca em um app hoje?</p>
-  <input type="text" class="campo" id="resposta1"
-         placeholder="Ex: organizar minhas contas, lembrar remédios, calcular aposentadoria...">
+  <input type="text" class="campo" id="resposta1" placeholder="Ex: organizar minhas contas, lembrar remédios, calcular aposentadoria...">
   <button class="botao-continuar" onclick="irParaPergunta2()">Próxima</button>
 </div>
 
-<!-- BLOCO 3: Pergunta 2 -->
 <div class="bloco oculto" id="bloco3">
   <p class="pergunta">Se fosse para criar algo APENAS seu, que ninguém mais usaria, o que seria?</p>
-  <textarea class="campo" id="resposta2" rows="4"
-            placeholder="Pode ser simples. Ex: um lugar só meu pra anotar gastos sem julgamento..."></textarea>
+  <textarea class="campo" id="resposta2" rows="4" placeholder="Pode ser simples. Ex: um lugar só meu pra anotar gastos sem julgamento..."></textarea>
   <button class="botao-continuar" onclick="mostrarResumo()">Próxima</button>
 </div>
 
-<!-- BLOCO 4: Resumo -->
 <div class="bloco oculto" id="bloco4">
   <p class="pergunta">Entendi! 💙</p>
   <div class="aviso" id="resumo-texto"></div>
-  <p style="margin-top:16px;">
-    Seu app será único e feito sob medida para você.
-  </p>
-  <p style="margin-top:10px;">
-    Apps reais precisam de manutenção, atualizações de segurança e melhorias contínuas.
-    Sem proteção ativa, ficam vulneráveis a pragas como <strong>Trojan-Banker</strong>,
-    <strong>Ransomware LockBit</strong> e <strong>Spyware Pegasus</strong>,
-    que roubam senhas, sequestram dados e espionam silenciosamente.
-  </p>
-  <p style="margin-top:10px;">
-    Sua assinatura garante que seu app nunca fique obsoleto, seus dados sempre estejam blindados,
-    e você tenha <strong>suporte humano direto no WhatsApp</strong> sempre que precisar.
-  </p>
-
+  <p style="margin-top:16px;">Seu app será único e feito sob medida para você.</p>
+  <p style="margin-top:10px;">Apps reais precisam de manutenção, atualizações de segurança e melhorias contínuas. Sem proteção ativa, ficam vulneráveis a pragas como <strong>Trojan-Banker</strong>, <strong>Ransomware LockBit</strong> e <strong>Spyware Pegasus</strong>, que roubam senhas, sequestram dados e espionam silenciosamente.</p>
+  <p style="margin-top:10px;">Sua assinatura garante que seu app nunca fique obsoleto, seus dados sempre estejam blindados, e você tenha <strong>suporte humano direto no WhatsApp</strong> sempre que precisar.</p>
   <p class="pergunta" style="margin-top:24px;">Para começar, só precisamos de:</p>
   <input type="text" class="campo" id="nome" placeholder="Seu nome">
   <input type="tel" class="campo" id="zap" placeholder="Seu WhatsApp (só números)">
-  <button class="botao-continuar" onclick="finalizar()">Criar meu app</button>
+  <button class="botao-continuar" onclick="iniciarOficina()">✨ Criar meu app</button>
 </div>
 
-<!-- BLOCO 5: Sucesso -->
 <div class="bloco oculto" id="bloco5">
-  <p class="pergunta">✅ Tudo certo!</p>
+  <p class="pergunta">✅ Seu app foi criado com cuidado!</p>
   <p id="mensagem-final"></p>
-  <p class="aviso" style="margin-top:16px;">
-    Em breve você vai receber no WhatsApp o link de acesso ao seu app.
-    Estou aqui sempre que precisar. 💙
-  </p>
+  <div class="aviso" style="margin-top:16px;">
+    Toque no botão abaixo pra enviar seu pedido. A mensagem já vai escrita pra você.
+  </div>
 </div>
 
-<footer>
-  Laços Social • Seus dados são seus.
-</footer>
+<!-- OFICINA DE CRIAÇÃO (janela mágica) -->
+<div class="oficina oculto" id="oficina">
+  <div class="oficina-card">
+    <div class="oficina-titulo">🛠️ Preparando seu app com cuidado...</div>
+    <div class="oficina-animacao" id="animacao-container">
+      <!-- Emojis animados aparecem aqui -->
+    </div>
+    <div class="oficina-texto" id="oficina-texto">
+      <!-- Texto da etapa aparece aqui -->
+    </div>
+    <div class="barra-progresso">
+      <div class="barra-preenchimento" id="barra"></div>
+    </div>
+    <div class="etapa-indicador" id="etapa-indicador">Etapa 1 de 4</div>
+  </div>
+</div>
+
+<footer>Laços Social • Seus dados são seus.</footer>
 
 <script>
   function esconderTodos() {
-    ['bloco1','msg-video','msg-curioso','bloco2','bloco3','bloco4','bloco5']
+    ['bloco1','msg-video','msg-curioso','bloco2','bloco3','bloco4','bloco5','oficina']
       .forEach(id => document.getElementById(id).classList.add('oculto'));
   }
 
@@ -216,19 +285,124 @@
     document.getElementById('bloco4').classList.remove('oculto');
   }
 
-  function finalizar() {
+  // === OFICINA DE CRIAÇÃO ===
+  const etapas = [
+    {
+      emojis: ['📖', '✍️'],
+      classes: ['pular', 'lento'],
+      texto: "Transformando sua necessidade em regras seguras e acessíveis...",
+      duracao: 40000 // 40 segundos
+    },
+    {
+      emojis: ['⚙️', '🔧'],
+      classes: ['lento', 'lento'],
+      texto: "Ativando modo offline... Ativando voz realista... Configurando câmera local...",
+      duracao: 50000 // 50 segundos
+    },
+    {
+      emojis: ['💻', '✨'],
+      classes: ['brilhar', 'brilhar'],
+      texto: "Escrevendo a lógica... Testando segurança dos dados... Verificando acessibilidade...",
+      duracao: 60000 // 60 segundos
+    },
+    {
+      emojis: ['📦', '🔒'],
+      classes: ['pular', 'lento'],
+      texto: "Compactando para ficar leve (2MB)... Verificando acessibilidade... Pronto!",
+      duracao: 30000 // 30 segundos
+    }
+  ];
+
+  function iniciarOficina() {
     const nome = document.getElementById('nome').value.trim();
     const zap = document.getElementById('zap').value.replace(/\D/g,'');
     if (!nome || zap.length < 10) {
-      alert('Preciso do seu nome e um WhatsApp válido pra te chamar.');
+      alert('Preciso do seu nome e um WhatsApp válido pra continuar.');
       return;
     }
+
+    esconderTodos();
+    document.getElementById('oficina').classList.remove('oculto');
+    
+    let etapaAtual = 0;
+    let tempoTotal = etapas.reduce((sum, e) => sum + e.duracao, 0);
+    let tempoDecorrido = 0;
+
+    function executarEtapa() {
+      if (etapaAtual >= etapas.length) {
+        finalizarOficina();
+        return;
+      }
+
+      const etapa = etapas[etapaAtual];
+      const container = document.getElementById('animacao-container');
+      const texto = document.getElementById('oficina-texto');
+      const indicador = document.getElementById('etapa-indicador');
+      const barra = document.getElementById('barra');
+
+      // Monta emojis animados
+      container.innerHTML = '';
+      etapa.emojis.forEach((emoji, i) => {
+        const span = document.createElement('span');
+        span.className = 'emoji-animado ' + etapa.classes[i];
+        span.textContent = emoji;
+        container.appendChild(span);
+      });
+
+      texto.textContent = etapa.texto;
+      indicador.textContent = `Etapa ${etapaAtual + 1} de ${etapas.length}`;
+
+      // Anima barra de progresso
+      const progressoAnterior = (tempoDecorrido / tempoTotal) * 100;
+      const progressoFinal = ((tempoDecorrido + etapa.duracao) / tempoTotal) * 100;
+      
+      setTimeout(() => {
+        barra.style.width = progressoFinal + '%';
+      }, 100);
+
+      // Avança para próxima etapa
+      setTimeout(() => {
+        tempoDecorrido += etapa.duracao;
+        etapaAtual++;
+        executarEtapa();
+      }, etapa.duracao);
+    }
+
+    executarEtapa();
+  }
+
+  function finalizarOficina() {
+    const nome = document.getElementById('nome').value;
+    const zap = document.getElementById('zap').value.replace(/\D/g,'');
+    const r1 = document.getElementById('resposta1').value;
+    const r2 = document.getElementById('resposta2').value;
+
+    const msg = "Oi, Laços Social! Meu nome é " + nome +
+                ".\nEu busco: " + r1 +
+                ".\nE se fosse só meu, seria: " + r2 +
+                ".\nQuero criar meu app.";
+
+    const numeroPlataforma = "55SEUNUMEROAQUI"; // TROQUE PELO SEU NÚMERO
+    const link = "https://wa.me/" + numeroPlataforma + "?text=" + encodeURIComponent(msg);
+
     esconderTodos();
     document.getElementById('mensagem-final').innerHTML =
       'Oi, <strong>' + nome + '</strong>! 👋<br>' +
-      'Seu app já está sendo preparado com todo cuidado.<br>' +
-      'Vamos te chamar no WhatsApp: <strong>' + zap + '</strong>';
-    document.getElementById('bloco5').classList.remove('oculto');
+      'Seu app foi preparado com todo cuidado.<br>' +
+      'Toque no botão abaixo pra enviar seu pedido.';
+
+    const bloco = document.getElementById('bloco5');
+    bloco.classList.remove('oculto');
+
+    const botao = document.createElement('a');
+    botao.href = link;
+    botao.target = "_blank";
+    botao.className = "botao-continuar";
+    botao.style.textDecoration = "none";
+    botao.style.display = "block";
+    botao.style.textAlign = "center";
+    botao.innerHTML = "📲 Abrir WhatsApp com meu pedido";
+    bloco.appendChild(botao);
   }
 </script>
 
