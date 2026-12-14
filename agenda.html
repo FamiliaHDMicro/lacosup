@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cobrador de Fiados</title>
+<style>
+  :root { --laranja:#FF6B35; --creme:#FFF8F0; --verde:#2E7D32; --vermelho:#C62828; --amarelo:#F9A825; --preto:#1A1A1A; --cinza:#666; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:Arial,sans-serif; background:var(--creme); color:var(--preto); line-height:1.6; padding-bottom:40px; font-size:17px; }
+  .topo { background:var(--preto); color:#fff; padding:18px 16px; display:flex; align-items:center; gap:14px; }
+  .topo .logo { width:54px; height:54px; background:#fff; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:26px; overflow:hidden; flex-shrink:0; cursor:pointer; }
+  .topo .logo img { width:100%; height:100%; object-fit:cover; }
+  .topo .info { flex:1; }
+  .topo .info h1 { font-size:20px; }
+  .topo .info p { font-size:14px; opacity:0.85; }
+  .wrap { max-width:680px; margin:0 auto; padding:16px; }
+  .totais { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+  .tc { border-radius:12px; padding:14px; }
+  .tc.cobrar { background:#E8F5E9; } .tc.vencido { background:#FFEBEE; } .tc.hoje { background:#FFF8E1; }
+  .tc .rot { font-size:12px; font-weight:bold; text-transform:uppercase; }
+  .tc .val { font-size:20px; font-weight:bold; margin:4px 0; }
+  .tc .sub { font-size:12px; color:var(--cinza); }
+  .card { background:#fff; border-radius:12px; padding:16px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+  .card h2 { font-size:18px; margin-bottom:12px; }
+  .busca { width:100%; padding:14px; border:2px solid #ddd; border-radius:8px; font-size:16px; }
+  .filtros { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .filtro { padding:10px 14px; border-radius:20px; border:2px solid #ddd; background:#fff; font-size:14px; font-weight:bold; cursor:pointer; }
+  .filtro.ativo { background:var(--preto); color:#fff; border-color:var(--preto); }
+  .acoes { display:flex; gap:10px; margin-bottom:16px; }
+  .btn { flex:1; padding:16px; border:none; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer; color:#fff; }
+  .btn-receber { background:var(--verde); } .btn-pagar { background:var(--vermelho); }
+  .lanc { background:#fff; border-radius:10px; padding:14px; margin-bottom:10px; border-left:5px solid var(--verde); }
+  .lanc.pagar { border-left-color:var(--vermelho); }
+  .lanc.pago { opacity:0.5; } .lanc.venc { background:#FFF5F5; }
+  .lanc-topo { display:flex; justify-content:space-between; align-items:flex-start; }
+  .lanc-nome { font-weight:bold; font-size:16px; }
+  .lanc-valor { font-weight:bold; font-size:18px; }
+  .lanc-valor.receber { color:var(--verde); } .lanc-valor.pagar { color:var(--vermelho); }
+  .lanc-sub { font-size:13px; color:var(--cinza); margin-top:4px; }
+  .lanc-nota { font-size:13px; margin-top:6px; font-style:italic; background:var(--creme); padding:6px 10px; border-radius:6px; }
+  .lanc-acoes { display:flex; gap:8px; margin-top:10px; }
+  .lanc-acoes button { padding:10px; border:none; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer; }
+  .b-pago { background:var(--verde); color:#fff; flex:1; } .b-cobrar { background:var(--laranja); color:#fff; flex:1; } .b-del { background:#eee; color:var(--vermelho); }
+  .tag-venc { display:inline-block; background:var(--vermelho); color:#fff; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:bold; margin-left:6px; }
+  .vazio { text-align:center; padding:30px; color:var(--cinza); } .vazio .e { font-size:40px; display:block; margin-bottom:8px; }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:100; padding:16px; }
+  .modal-bg.oculto { display:none; }
+  .modal { background:#fff; border-radius:12px; padding:24px; width:100%; max-width:420px; max-height:90vh; overflow-y:auto; }
+  .modal h3 { text-align:center; margin-bottom:16px; font-size:20px; }
+  .campo { margin-bottom:12px; }
+  .campo label { display:block; font-weight:bold; font-size:15px; margin-bottom:6px; }
+  .campo input, .campo select { width:100%; padding:13px; border:2px solid #ddd; border-radius:8px; font-size:16px; }
+  .liquido { background:#E8F5E9; border-radius:8px; padding:12px; text-align:center; font-weight:bold; color:var(--verde); margin-top:8px; display:none; }
+  .erro { text-align:center; padding:40px 20px; } .erro .e { font-size:50px; }
+  .btn-logo { display:block; width:100%; padding:12px; background:var(--laranja); color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:8px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="input-logo" accept="image/*" style="display:none">
+
+<script>
+  let AG = null;
+  try { const hash = location.hash.slice(1); if (hash) AG = JSON.parse(decodeURIComponent(escape(atob(hash)))); } catch(e) { AG = null; }
+  if (!AG) { document.getElementById('app').innerHTML = `<div class="erro"><span class="e">🔗</span><h2>Link inválido</h2><p>Essa agenda não foi criada pelo Laços Social.<br>Peça o link correto a quem criou.</p></div>`; throw new Error('no-ag'); }
+
+  const chave = 'agenda_' + AG.id;
+  let lancs = JSON.parse(localStorage.getItem(chave) || '[]');
+  let filtro = 'pendentes'; let busca = ''; let tipoLanc = 'receber';
+
+  function salvar() { localStorage.setItem(chave, JSON.stringify(lancs)); }
+  function fmt(v){ return 'R$ ' + v.toFixed(2).replace('.',','); }
+  function fmtData(d){ return d ? d.split('-').reverse().join('/') : '—'; }
+  function getLogo(){ return localStorage.getItem('logoAg_'+AG.id) || ''; }
+
+  function render() {
+    const hoje = new Date(); hoje.setHours(0,0,0,0);
+    let totCobrar=0, totVencido=0, totHoje=0, qtdPend=0, qtdVenc=0, qtdHoje=0;
+    lancs.forEach(l => { if (l.pago) return; totCobrar += l.valor; qtdPend++; if (l.venc) { const v = new Date(l.venc); v.setHours(0,0,0,0); if (v < hoje) { totVencido += l.valor; qtdVenc++; } else if (v.getTime() === hoje.getTime()) { totHoje += l.valor; qtdHoje++; } } });
+
+    let totaisHTML = '';
+    if (AG.mods.totalReceber) totaisHTML += `<div class="tc cobrar"><div class="rot">Total a Cobrar</div><div class="val">R$ ${totCobrar.toFixed(2).replace('.',',')}</div><div class="sub">${qtdPend} fiado(s)</div></div>`;
+    if (AG.mods.alertaVencido) totaisHTML += `<div class="tc vencido"><div class="rot">Vencidos</div><div class="val">R$ ${totVencido.toFixed(2).replace('.',',')}</div><div class="sub">${qtdVenc} vencido(s)</div></div>`;
+    if (AG.mods.alertaVencido) totaisHTML += `<div class="tc hoje"><div class="rot">Vencem Hoje</div><div class="val">R$ ${totHoje.toFixed(2).replace('.',',')}</div><div class="sub">${qtdHoje} hoje</div></div>`;
+
+    let lista = lancs.slice();
+    if (busca) { const b=busca.toLowerCase(); lista = lista.filter(l => l.nome.toLowerCase().includes(b) || (l.nota||'').toLowerCase().includes(b)); }
+    if (filtro === 'pendentes') lista = lista.filter(l => !l.pago);
+    if (filtro === 'pagos') lista = lista.filter(l => l.pago);
+    if (filtro === 'vencidos') lista = lista.filter(l => !l.pago && l.venc && new Date(l.venc) < hoje);
+    if (filtro === 'hoje') lista = lista.filter(l => !l.pago && l.venc && new Date(l.venc).toDateString() === hoje.toDateString());
+
+    let filtrosHTML = '';
+    if (AG.mods.filtroPendentes) { const fs = ['pendentes','pagos']; if (AG.mods.alertaVencido) fs.push('vencidos','hoje'); filtrosHTML = '<div class="filtros">' + fs.map(f => `<button class="filtro ${filtro===f?'ativo':''}" onclick="setFiltro('${f}')">${f==='pendentes'?'Pendentes':f==='pagos'?'Pagos':f==='vencidos'?'Vencidos':'Vencem hoje'}</button>`).join('') + '</div>'; }
+
+    let acoesHTML = '';
+    if (AG.mods.botaoReceber || AG.mods.botaoPagar) { acoesHTML = '<div class="acoes">'; if (AG.mods.botaoReceber) acoesHTML += '<button class="btn btn-receber" onclick="abrirLanc(\'receber\')">➕ A Receber</button>'; if (AG.mods.botaoPagar) acoesHTML += '<button class="btn btn-pagar" onclick="abrirLanc(\'pagar\')">➖ A Pagar</button>'; acoesHTML += '</div>'; }
+
+    let listaHTML = lista.length === 0 ? '<div class="vazio"><span class="e">📭</span>Nenhum fiado aqui.</div>' : lista.map(l => {
+      const venc = !l.pago && l.venc && new Date(l.venc) < hoje;
+      const nota = (AG.mods.campoNotas && l.nota) ? `<div class="lanc-nota">📝 ${l.nota}</div>` : '';
+      const liq = l.liq ? `<div class="lanc-sub">💳 ${l.forma} • líquido: R$ ${l.liq.toFixed(2).replace('.',',')}</div>` : '';
+      return `<div class="lanc ${l.tipo} ${l.pago?'pago':''} ${venc?'venc':''}"><div class="lanc-topo"><div class="lanc-nome">${l.nome}${venc?'<span class="tag-venc">VENCIDO</span>':''}</div><div class="lanc-valor ${l.tipo}">${l.tipo==='receber'?'+':'-'} R$ ${l.valor.toFixed(2).replace('.',',')}</div></div><div class="lanc-sub">${l.venc?'Vence: '+fmt(l.venc):'Sem vencimento'} • ${l.pago?'✅ Pago':'⏳ Pendente'}</div>${liq}${nota}<div class="lanc-acoes">${!l.pago ? `<button class="b-pago" onclick="marcar(${l.id},true)">✅ Recebido</button>` : `<button class="b-pago" style="background:#888" onclick="marcar(${l.id},false)">↩ Desfazer</button>`}${AG.mods.botaoReceber && l.tipo==='receber' && !l.pago ? `<button class="b-cobrar" onclick="cobrar('${l.nome.replace(/'/g,"\\'")}',${l.valor},'${l.venc||''}')">📲 Cobrar</button>` : ''}<button class="b-del" onclick="apagar(${l.id})">🗑️</button></div></div>`;
+    }).join('');
+
+    const logo = getLogo();
+    document.getElementById('app').innerHTML = `
+      <div class="topo"><div class="logo" onclick="document.getElementById('input-logo').click()">${logo?'<img src="'+logo+'">':'📒'}</div>
+      <div class="info"><h1>${AG.nome}</h1><p>${AG.loja||'Cobrador de Fiados'}</p></div></div>
+      <div class="wrap">
+        ${AG.mods.campoLogo ? '<button class="btn-logo" onclick="document.getElementById(\'input-logo\').click()">🏷️ Adicionar / trocar logo da loja</button>' : ''}
+        <h2 style="margin:16px 0 4px;">Cobrador de Fiados</h2>
+        <p style="color:var(--cinza); font-size:14px; margin-bottom:14px;">Quem deve, quanto deve e o que já venceu. Marque como recebido na hora que o cliente pagar.</p>
+        ${totaisHTML?'<div class="totais">'+totaisHTML+'</div>':''}
+        ${acoesHTML}
+        <div class="card"><h2>Buscar por comprador ou fiado</h2><input class="busca" placeholder="Ex: Maria, parcela..." oninput="busca=this.value;render()" value="${busca}">${filtrosHTML}</div>
+        <h2 style="margin-bottom:10px;">Quem está devendo</h2>${listaHTML}
+      </div>
+      <div class="modal-bg oculto" id="modal">
+        <div class="modal"><h3 id="mt">Lançar</h3>
+        <div class="campo"><label>Nome do cliente *</label><input id="l-nome"></div>
+        <div class="campo"><label>Valor (R$) *</label><input id="l-valor" type="number" step="0.01" oninput="calcLiquido()"></div>
+        ${AG.taxas ? `<div class="campo"><label>Forma de pagamento</label><select id="l-forma" onchange="calcLiquido()"><option value="dinheiro">Dinheiro (sem taxa)</option><option value="debito">Débito (${AG.taxas.debito||0}%)</option><option value="credito">Crédito à vista (${AG.taxas.credito||0}%)</option><option value="parcelado">Crédito parcelado (${AG.taxas.parcelado||0}%)</option><option value="pix">Pix (${AG.taxas.pix||0}%)</option></select><div class="liquido" id="l-liq"></div></div>` : ''}
+        <div class="campo"><label>Data de vencimento</label><input id="l-venc" type="date"></div>
+        ${AG.mods.campoNotas ? '<div class="campo"><label>Nota (opcional)</label><input id="l-nota" placeholder="Ex: 2 pães + 1 bolo"></div>' : ''}
+        <button class="btn btn-receber" style="width:100%" onclick="salvarLanc()">💾 Salvar</button>
+        <button class="btn" style="width:100%; background:#eee; color:#333; margin-top:8px;" onclick="fecharLanc()">Cancelar</button>
+        </div></div>`;
+  }
+
+  function setFiltro(f){ filtro=f; render(); }
+  function abrirLanc(t){ tipoLanc=t; document.getElementById('mt').textContent = t==='receber'?'➕ Lançar A RECEBER':'➖ Lançar A PAGAR'; document.getElementById('modal').classList.remove('oculto'); }
+  function fecharLanc(){ document.getElementById('modal').classList.add('oculto'); }
+  function calcLiquido(){ if(!AG.taxas) return; const v=parseFloat(document.getElementById('l-valor').value)||0; const f=document.getElementById('l-forma').value; const taxa=AG.taxas[f]||0; const liq=v-(v*taxa/100); const box=document.getElementById('l-liq'); if(taxa>0){ box.style.display='block'; box.textContent=`Você recebe líquido: R$ ${liq.toFixed(2).replace('.',',')} (taxa ${taxa}%)`; } else box.style.display='none'; }
+  function salvarLanc(){ const nome=document.getElementById('l-nome').value.trim(); const valor=parseFloat(document.getElementById('l-valor').value); if(!nome||!valor){ alert('Preencha nome e valor!'); return; } const venc=document.getElementById('l-venc').value; const nota=AG.mods.campoNotas?document.getElementById('l-nota').value.trim():''; let forma='',liq=0; if(AG.taxas){ forma=document.getElementById('l-forma').value; const t=AG.taxas[forma]||0; liq=valor-(valor*t/100); } lancs.unshift({id:Date.now(),tipo:tipoLanc,nome,valor,venc,nota,forma,liq,pago:false}); salvar(); fecharLanc(); render(); }
+  function marcar(id,p){ const l=lancs.find(x=>x.id===id); if(l){l.pago=p; salvar(); render();} }
+  function apagar(id){ if(!confirm('Apagar?')) return; lancs=lancs.filter(x=>x.id!==id); salvar(); render(); }
+  function cobrar(nome,valor,venc){ const loja=AG.loja||AG.nome; const v=venc?' que vence em '+fmt(venc):''; const msg=`Oi ${nome}! 👋 Aqui é da ${loja}.\n\nPassando pra lembrar da sua conta de R$ ${valor.toFixed(2).replace('.',',')}${v}.\n\nQuando puder, me avisa! 🙏`; window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank'); }
+
+  // Logo do cliente (salva no celular DELE)
+  document.getElementById('input-logo').addEventListener('change', function(e){
+    const ar = e.target.files[0]; if(!ar) return;
+    const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => { const cv=document.createElement('canvas'); const t=120; cv.width=t; cv.height=t; const ctx=cv.getContext('2d'); const min=Math.min(img.width,img.height); ctx.drawImage(img,(img.width-min)/2,(img.height-min)/2,min,min,0,0,t,t); localStorage.setItem('logoAg_'+AG.id, cv.toDataURL('image/jpeg',0.7)); render(); }; img.src=ev.target.result; }; r.readAsDataURL(ar);
+  });
+
+  render();
+</script>
+</body>
+</html>
