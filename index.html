@@ -2,10 +2,99 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Laços Social</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laços Social - Apps feitos com cuidado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #F5F5F5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #2196F3;
+        }
+        
+        .subtitulo {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .pergunta {
+            font-size: 20px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .opcoes {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .opcao {
+            padding: 20px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        .opcao:hover {
+            border-color: #2196F3;
+            background: #f0f8ff;
+        }
+        
+        .opcao.principal {
+            border-color: #2196F3;
+            background: #e3f2fd;
+        }
+        
+        .placeholder {
+            font-size: 14px;
+            color: #999;
+            font-style: italic;
+        }
+    </style>
 </head>
 <body>
-    <h1>Laços Social - Em construção</h1>
-    <p>Em breve: apps feitos com cuidado para você.</p>
+    <h1>Laços Social</h1>
+    <p class="subtitulo">Apps feitos com cuidado para você.</p>
+    
+    <div class="pergunta">
+        O que você busca em um app hoje?
+    </div>
+    
+    <div class="opcoes">
+        <div class="opcao principal">
+            ✅ Quero criar um app útil para meu dia a dia ou negócio
+        </div>
+        <div class="opcao">
+            🎬 Quero fazer vídeos, imagens ou posts
+        </div>
+        <div class="opcao">
+            🔍 Só estou curioso / testando
+        </div>
+    </div>
+    
+    <p class="placeholder">
+        Ex: organizar minhas contas, lembrar remédios, calcular aposentadoria...
+    </p>
 </body>
 </html>
