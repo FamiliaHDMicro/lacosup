@@ -12,7 +12,20 @@
   header h1 { font-size:22px; }
   header p { font-size:14px; color:#B0BEC5; margin-top:4px; }
   
+  /* Navegação de abas */
+  .abas {
+    display:flex; background:#fff; border-bottom:2px solid #E0E0E0;
+    position:sticky; top:0; z-index:50;
+  }
+  .aba {
+    flex:1; padding:16px; text-align:center; font-size:16px; font-weight:bold;
+    color:#666; cursor:pointer; border:none; background:none;
+  }
+  .aba.ativa { color:#1565C0; border-bottom:3px solid #1565C0; }
+  
   main { padding:20px 16px; max-width:600px; margin:0 auto; }
+  .aba-conteudo { display:none; }
+  .aba-conteudo.ativa { display:block; }
   
   .btn-grande {
     display:flex; align-items:center; justify-content:center; gap:12px;
@@ -31,8 +44,8 @@
   .resumo-dia h2 { font-size:18px; color:#333; margin-bottom:10px; }
   .resumo-valor { font-size:28px; font-weight:bold; color:#1565C0; }
   
-  .lista-vendas { margin-top:20px; }
-  .item-venda {
+  .lista-servicos { margin-top:20px; }
+  .item-servico {
     background:#fff; padding:12px; border-radius:8px; margin-bottom:8px;
     border:1px solid #E0E0E0;
   }
@@ -48,6 +61,24 @@
     font-size:14px; font-weight:bold; cursor:pointer;
   }
   .btn-enviar:active { background:#1B5E20; }
+
+  /* Lista de clientes */
+  .lista-clientes { margin-top:20px; }
+  .item-cliente {
+    background:#fff; padding:16px; border-radius:8px; margin-bottom:12px;
+    border:1px solid #E0E0E0; cursor:pointer;
+  }
+  .item-cliente:active { background:#E3F2FD; }
+  .item-cliente strong { color:#1565C0; font-size:16px; display:block; }
+  .item-cliente span { color:#666; font-size:13px; }
+  
+  .btn-adicionar {
+    position:fixed; bottom:80px; right:20px; z-index:20;
+    background:#1565C0; color:#fff; width:60px; height:60px;
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:30px; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.2);
+    cursor:pointer; border:none;
+  }
 
   /* Modal */
   .modal-fundo {
@@ -75,6 +106,14 @@
   .btn-cancelar { background:#E0E0E0; color:#333; }
   .btn-ok { background:#1565C0; color:#fff; }
 
+  /* Histórico do cliente */
+  .historico-item {
+    background:#F5F5F5; padding:10px; border-radius:6px; margin-bottom:8px;
+    border-left:3px solid #1565C0;
+  }
+  .historico-item strong { color:#1565C0; font-size:14px; }
+  .historico-item span { color:#666; font-size:12px; display:block; }
+
   footer { text-align:center; padding:20px; color:#777; font-size:12px; }
   footer a { color:#1565C0; text-decoration:none; }
 </style>
@@ -86,80 +125,175 @@
   <p>Mãos na graxa, app no controle.</p>
 </header>
 
-<main>
-  <button class="btn-grande btn-voz" onclick="ouvirVoz()">
-    🎙️ Falar Venda
-  </button>
-  
-  <button class="btn-grande btn-zap" onclick="avisarCliente()">
-    💬 Avisar "Estou na Oficina"
-  </button>
+<!-- Navegação de abas -->
+<div class="abas">
+  <button class="aba ativa" onclick="mudarAba('inicio')">🏠 Início</button>
+  <button class="aba" onclick="mudarAba('clientes')">👥 Clientes</button>
+</div>
 
-  <div class="resumo-dia">
-    <h2>📊 Resumo de Hoje</h2>
-    <div class="resumo-valor" id="total-dia">R$ 0,00</div>
-    <p style="font-size:14px; color:#666; margin-top:4px;" id="qtd-vendas">0 vendas registradas</p>
+<!-- ABA INÍCIO -->
+<div class="aba-conteudo ativa" id="aba-inicio">
+  <main>
+    <button class="btn-grande btn-voz" onclick="ouvirVoz()">
+      🎙️ Falar Serviço
+    </button>
+    
+    <button class="btn-grande btn-zap" onclick="avisarCliente()">
+      💬 Avisar "Estou na Oficina"
+    </button>
+
+    <div class="resumo-dia">
+      <h2>📊 Resumo de Hoje</h2>
+      <div class="resumo-valor" id="total-dia">R$ 0,00</div>
+      <p style="font-size:14px; color:#666; margin-top:4px;" id="qtd-servicos">0 serviços registrados</p>
+    </div>
+
+    <div class="lista-servicos" id="lista-servicos"></div>
+  </main>
+</div>
+
+<!-- ABA CLIENTES -->
+<div class="aba-conteudo" id="aba-clientes">
+  <main>
+    <div class="lista-clientes" id="lista-clientes"></div>
+  </main>
+</div>
+
+<!-- Botão flutuante para adicionar cliente (só aparece na aba Clientes) -->
+<button class="btn-adicionar oculto" id="btn-add-cliente" onclick="abrirModalCliente()">+</button>
+
+<!-- Modal de Cadastro de Cliente -->
+<div class="modal-fundo oculto" id="modal-cliente">
+  <div class="modal">
+    <h3>👤 Novo Cliente</h3>
+    
+    <div class="campo-grupo">
+      <label class="campo-label">Nome *</label>
+      <input type="text" class="campo-confirm" id="cad-nome" placeholder="Ex: Adalto">
+    </div>
+    
+    <div class="campo-grupo">
+      <label class="campo-label">WhatsApp *</label>
+      <input type="tel" class="campo-confirm" id="cad-zap" placeholder="(11) 99999-8888" maxlength="15" inputmode="numeric">
+    </div>
+    
+    <div class="campo-grupo">
+      <label class="campo-label">Veículo</label>
+      <input type="text" class="campo-confirm" id="cad-veiculo" placeholder="Ex: Gol 2005">
+    </div>
+    
+    <div class="modal-botoes">
+      <button class="btn-modal btn-cancelar" onclick="fecharModalCliente()">Cancelar</button>
+      <button class="btn-modal btn-ok" onclick="salvarCliente()">💾 Salvar</button>
+    </div>
   </div>
+</div>
 
-  <div class="lista-vendas" id="lista-vendas"></div>
-</main>
+<!-- Modal de Novo Serviço (com seleção de cliente) -->
+<div class="modal-fundo oculto" id="modal-servico">
+  <div class="modal">
+    <h3>🔧 Novo Serviço</h3>
+    
+    <div class="campo-grupo">
+      <label class="campo-label">Cliente *</label>
+      <select class="campo-confirm" id="serv-cliente"></select>
+    </div>
+    
+    <div class="campo-grupo">
+      <label class="campo-label">Serviço / Peça</label>
+      <input type="text" class="campo-confirm" id="serv-item" placeholder="Ex: Troca de óleo">
+    </div>
+    
+    <div class="linha-dupla">
+      <div class="campo-grupo">
+        <label class="campo-label">Valor Serviço (R$)</label>
+        <input type="number" class="campo-confirm" id="serv-valor-servico" step="0.01" placeholder="0,00">
+      </div>
+      <div class="campo-grupo">
+        <label class="campo-label">Valor Peças (R$)</label>
+        <input type="number" class="campo-confirm" id="serv-valor-pecas" step="0.01" placeholder="0,00">
+      </div>
+    </div>
+    
+    <div class="campo-grupo">
+      <label class="campo-label">Dias de serviço</label>
+      <input type="number" class="campo-confirm" id="serv-dias" placeholder="Ex: 2" min="0">
+    </div>
+    
+    <div class="linha-dupla">
+      <div class="campo-grupo">
+        <label class="campo-label">Garantia Serviço (dias)</label>
+        <input type="number" class="campo-confirm" id="serv-gar-servico" placeholder="90">
+      </div>
+      <div class="campo-grupo">
+        <label class="campo-label">Garantia Peças</label>
+        <input type="text" class="campo-confirm" id="serv-gar-pecas" placeholder="Ex: 6 meses">
+      </div>
+    </div>
+    
+    <div class="modal-botoes">
+      <button class="btn-modal btn-cancelar" onclick="fecharModalServico()">Cancelar</button>
+      <button class="btn-modal btn-ok" onclick="salvarServico()">✅ Salvar</button>
+    </div>
+  </div>
+</div>
 
-<!-- Modal de Confirmação -->
+<!-- Modal de Confirmação de Voz -->
 <div class="modal-fundo oculto" id="modal-voz">
   <div class="modal">
     <h3>🎙️ O que eu entendi:</h3>
     
     <div class="campo-grupo">
       <label class="campo-label">Cliente *</label>
-      <input type="text" class="campo-confirm" id="conf-cliente" placeholder="Ex: Adalto">
+      <select class="campo-confirm" id="voz-cliente"></select>
     </div>
     
     <div class="campo-grupo">
-      <label class="campo-label">WhatsApp do cliente (para enviar comprovante)</label>
-      <input type="tel" class="campo-confirm" id="conf-zap" placeholder="(11) 99999-8888" maxlength="15" inputmode="numeric">
-    </div>
-    
-    <div class="campo-grupo">
-      <label class="campo-label">Peça / Serviço</label>
-      <input type="text" class="campo-confirm" id="conf-item" placeholder="Ex: biela">
-    </div>
-    
-    <div class="linha-dupla">
-      <div class="campo-grupo">
-        <label class="campo-label">Modelo</label>
-        <input type="text" class="campo-confirm" id="conf-modelo" placeholder="Ex: Gol">
-      </div>
-      <div class="campo-grupo">
-        <label class="campo-label">Ano</label>
-        <input type="number" class="campo-confirm" id="conf-ano" placeholder="2005" min="1950" max="2030">
-      </div>
+      <label class="campo-label">Serviço / Peça</label>
+      <input type="text" class="campo-confirm" id="voz-item" placeholder="Ex: biela">
     </div>
     
     <div class="linha-dupla">
       <div class="campo-grupo">
         <label class="campo-label">Valor Serviço (R$)</label>
-        <input type="number" class="campo-confirm" id="conf-valor-servico" step="0.01" placeholder="0,00">
+        <input type="number" class="campo-confirm" id="voz-valor-servico" step="0.01" placeholder="0,00">
       </div>
       <div class="campo-grupo">
         <label class="campo-label">Valor Peças (R$)</label>
-        <input type="number" class="campo-confirm" id="conf-valor-pecas" step="0.01" placeholder="0,00">
+        <input type="number" class="campo-confirm" id="voz-valor-pecas" step="0.01" placeholder="0,00">
       </div>
+    </div>
+    
+    <div class="campo-grupo">
+      <label class="campo-label">Dias de serviço</label>
+      <input type="number" class="campo-confirm" id="voz-dias" placeholder="Ex: 2" min="0">
     </div>
     
     <div class="linha-dupla">
       <div class="campo-grupo">
         <label class="campo-label">Garantia Serviço (dias)</label>
-        <input type="number" class="campo-confirm" id="conf-gar-servico" placeholder="90">
+        <input type="number" class="campo-confirm" id="voz-gar-servico" placeholder="90">
       </div>
       <div class="campo-grupo">
         <label class="campo-label">Garantia Peças</label>
-        <input type="text" class="campo-confirm" id="conf-gar-pecas" placeholder="Ex: 6 meses">
+        <input type="text" class="campo-confirm" id="voz-gar-pecas" placeholder="Ex: 6 meses">
       </div>
     </div>
     
     <div class="modal-botoes">
-      <button class="btn-modal btn-cancelar" onclick="fecharModal()">Cancelar</button>
-      <button class="btn-modal btn-ok" onclick="confirmarVenda()">✅ Confirmar</button>
+      <button class="btn-modal btn-cancelar" onclick="fecharModalVoz()">Cancelar</button>
+      <button class="btn-modal btn-ok" onclick="confirmarVoz()">✅ Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Histórico do Cliente -->
+<div class="modal-fundo oculto" id="modal-historico">
+  <div class="modal">
+    <h3 id="hist-titulo">📋 Histórico</h3>
+    <div id="hist-conteudo"></div>
+    <div class="modal-botoes">
+      <button class="btn-modal btn-ok" onclick="fecharModalHistorico()">Fechar</button>
     </div>
   </div>
 </div>
@@ -169,6 +303,24 @@
 </footer>
 
 <script>
+  // Navegação de abas
+  function mudarAba(aba) {
+    document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+    document.querySelectorAll('.aba-conteudo').forEach(a => a.classList.remove('ativa'));
+    document.getElementById('aba-' + aba).classList.add('ativa');
+    event.target.classList.add('ativa');
+    
+    const btnAdd = document.getElementById('btn-add-cliente');
+    if (aba === 'clientes') {
+      btnAdd.classList.remove('oculto');
+      atualizarListaClientes();
+    } else {
+      btnAdd.classList.add('oculto');
+      atualizarListaServicos();
+    }
+  }
+
+  // Reconhecimento de voz
   const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
   let reconhecimento;
   
@@ -193,12 +345,12 @@
   function ouvirVoz() {
     if (reconhecimento) {
       reconhecimento.start();
-      alert('🎙️ Pode falar!\n\nEx: "Venda R$ 100 de serviço e R$ 50 de peças pro Adalto 11999998888 uma biela de Gol 2005 garantia 90 dias"');
+      alert('🎙️ Pode falar!\n\nEx: "Troca de óleo R$ 100 de serviço pro Adalto levou 2 dias garantia 90 dias"');
     }
   }
 
   // Máscara do zap
-  document.getElementById('conf-zap').addEventListener('input', function(e) {
+  document.getElementById('cad-zap').addEventListener('input', function(e) {
     let v = e.target.value.replace(/\D/g, '');
     if (v.length > 11) v = v.slice(0, 11);
     if (v.length > 7) v = '(' + v.slice(0,2) + ') ' + v.slice(2,7) + '-' + v.slice(7);
@@ -207,17 +359,15 @@
   });
 
   function processarVoz(texto) {
-    let cliente = "Não identificado";
-    let zap = "";
+    let cliente = "";
     let valorServico = 0;
     let valorPecas = 0;
-    let ano = "";
-    let modelo = "";
+    let dias = "";
     let garServico = "";
     let garPecas = "";
     let item = texto;
 
-    // Extrai valores (tenta separar serviço e peças)
+    // Extrai valores
     const matchServico = texto.match(/r\$\s*(\d+[,.]?\d*)\s*(?:de\s*)?serviço/i);
     const matchPecas = texto.match(/r\$\s*(\d+[,.]?\d*)\s*(?:de\s*)?peças/i);
     const matchValorGeral = texto.match(/r\$\s*(\d+[,.]?\d*)/i);
@@ -225,13 +375,12 @@
     if (matchServico) valorServico = parseFloat(matchServico[1].replace(',', '.'));
     if (matchPecas) valorPecas = parseFloat(matchPecas[1].replace(',', '.'));
     if (!matchServico && !matchPecas && matchValorGeral) {
-      // Se só falou um valor, considera tudo como serviço
       valorServico = parseFloat(matchValorGeral[1].replace(',', '.'));
     }
 
-    // Extrai ano
-    const matchAno = texto.match(/\b(19|20)\d{2}\b/);
-    if (matchAno) ano = matchAno[0];
+    // Extrai dias
+    const matchDias = texto.match(/(\d+)\s*dias?/i);
+    if (matchDias) dias = matchDias[1];
 
     // Extrai cliente
     const matchCliente = texto.match(/(?:pro|para|pra)\s+([a-zA-ZÀ-ÿ]+)/i);
@@ -239,115 +388,201 @@
       cliente = matchCliente[1].charAt(0).toUpperCase() + matchCliente[1].slice(1);
     }
 
-    // Extrai zap (11 dígitos seguidos)
-    const matchZap = texto.match(/\b(\d{10,11})\b/);
-    if (matchZap) zap = matchZap[1];
-
-    // Extrai garantia em dias
+    // Extrai garantia
     const matchGar = texto.match(/garantia\s+(\d+)\s*dias?/i);
     if (matchGar) garServico = matchGar[1];
-
-    // Extrai modelo
-    const matchModelo = texto.match(/(?:de|do|da)\s+([a-zA-ZÀ-ÿ]+)(?:\s+\d{4})?/i);
-    if (matchModelo && matchModelo[1].length > 1 && matchModelo[1].length < 15) {
-      const naoModelo = ['uma', 'um', 'dois', 'três', 'carro', 'veículo', 'serviço', 'troca', 'revisão', 'peças', 'peça'];
-      if (!naoModelo.includes(matchModelo[1].toLowerCase())) {
-        modelo = matchModelo[1].charAt(0).toUpperCase() + matchModelo[1].slice(1);
-      }
-    }
 
     // Limpa o item
     item = texto
       .replace(/r\$\s*\d+[,.]?\d*(?:\s*(?:de\s*)?(?:serviço|peças))?/gi, '')
       .replace(/(?:pro|para|pra)\s+[a-zA-ZÀ-ÿ]+/i, '')
-      .replace(/\b\d{10,11}\b/, '')
-      .replace(/\b(19|20)\d{2}\b/, '')
+      .replace(/\d+\s*dias?/i, '')
       .replace(/garantia\s+\d+\s*dias?/i, '')
-      .replace(/(?:de|do|da)\s+[a-zA-ZÀ-ÿ]+/i, '')
       .trim();
     
-    if (!item || item.length < 2) item = "Serviço/Peça";
+    if (!item || item.length < 2) item = "Serviço geral";
 
-    // Preenche modal
-    document.getElementById('conf-cliente').value = cliente;
-    document.getElementById('conf-zap').value = zap;
-    document.getElementById('conf-item').value = item;
-    document.getElementById('conf-modelo').value = modelo;
-    document.getElementById('conf-ano').value = ano;
-    document.getElementById('conf-valor-servico').value = valorServico || '';
-    document.getElementById('conf-valor-pecas').value = valorPecas || '';
-    document.getElementById('conf-gar-servico').value = garServico;
-    document.getElementById('conf-gar-pecas').value = garPecas;
+    // Preenche modal de voz
+    document.getElementById('voz-item').value = item;
+    document.getElementById('voz-valor-servico').value = valorServico || '';
+    document.getElementById('voz-valor-pecas').value = valorPecas || '';
+    document.getElementById('voz-dias').value = dias;
+    document.getElementById('voz-gar-servico').value = garServico;
+    document.getElementById('voz-gar-pecas').value = garPecas;
+    
+    // Tenta selecionar o cliente na lista
+    const selectCliente = document.getElementById('voz-cliente');
+    if (cliente) {
+      for (let i = 0; i < selectCliente.options.length; i++) {
+        if (selectCliente.options[i].text.toLowerCase().includes(cliente.toLowerCase())) {
+          selectCliente.selectedIndex = i;
+          break;
+        }
+      }
+    }
     
     document.getElementById('modal-voz').classList.remove('oculto');
   }
 
-  function fecharModal() {
+  function fecharModalVoz() {
     document.getElementById('modal-voz').classList.add('oculto');
   }
 
-  function confirmarVenda() {
-    const cliente = document.getElementById('conf-cliente').value.trim();
-    const zap = document.getElementById('conf-zap').value.replace(/\D/g, '');
-    const item = document.getElementById('conf-item').value.trim();
-    const modelo = document.getElementById('conf-modelo').value.trim();
-    const ano = document.getElementById('conf-ano').value.trim();
-    const valorServico = parseFloat(document.getElementById('conf-valor-servico').value) || 0;
-    const valorPecas = parseFloat(document.getElementById('conf-valor-pecas').value) || 0;
-    const garServico = document.getElementById('conf-gar-servico').value.trim();
-    const garPecas = document.getElementById('conf-gar-pecas').value.trim();
-
-    if (!cliente || cliente === "Não identificado") {
-      alert('Coloca o nome do cliente!');
+  function confirmarVoz() {
+    const clienteId = document.getElementById('voz-cliente').value;
+    if (!clienteId) {
+      alert('Selecione um cliente!');
       return;
     }
+    
+    const item = document.getElementById('voz-item').value.trim();
+    const valorServico = parseFloat(document.getElementById('voz-valor-servico').value) || 0;
+    const valorPecas = parseFloat(document.getElementById('voz-valor-pecas').value) || 0;
+    const dias = document.getElementById('voz-dias').value.trim();
+    const garServico = document.getElementById('voz-gar-servico').value.trim();
+    const garPecas = document.getElementById('voz-gar-pecas').value.trim();
+
     if (valorServico === 0 && valorPecas === 0) {
       alert('Coloca pelo menos um valor (serviço ou peças)!');
       return;
     }
 
-    const venda = {
+    salvarServicoDados(clienteId, item, valorServico, valorPecas, dias, garServico, garPecas);
+    fecharModalVoz();
+  }
+
+  // Modal de Cliente
+  function abrirModalCliente() {
+    document.getElementById('modal-cliente').classList.remove('oculto');
+  }
+
+  function fecharModalCliente() {
+    document.getElementById('modal-cliente').classList.add('oculto');
+    document.getElementById('cad-nome').value = '';
+    document.getElementById('cad-zap').value = '';
+    document.getElementById('cad-veiculo').value = '';
+  }
+
+  function salvarCliente() {
+    const nome = document.getElementById('cad-nome').value.trim();
+    const zap = document.getElementById('cad-zap').value.replace(/\D/g, '');
+    const veiculo = document.getElementById('cad-veiculo').value.trim();
+
+    if (!nome) {
+      alert('Coloca o nome do cliente!');
+      return;
+    }
+    if (!zap || zap.length < 10) {
+      alert('Coloca um WhatsApp válido!');
+      return;
+    }
+
+    const cliente = {
       id: Date.now(),
-      cliente, zap, item, modelo, ano,
-      valorServico, valorPecas,
+      nome, zap, veiculo
+    };
+
+    let clientes = JSON.parse(localStorage.getItem('clientesJose') || '[]');
+    clientes.push(cliente);
+    localStorage.setItem('clientesJose', JSON.stringify(clientes));
+
+    fecharModalCliente();
+    atualizarListaClientes();
+  }
+
+  // Modal de Serviço
+  function abrirModalServico() {
+    const clientes = JSON.parse(localStorage.getItem('clientesJose') || '[]');
+    const select = document.getElementById('serv-cliente');
+    select.innerHTML = '<option value="">Selecione...</option>';
+    clientes.forEach(c => {
+      select.innerHTML += `<option value="${c.id}">${c.nome} - ${c.veiculo || 'Sem veículo'}</option>`;
+    });
+    document.getElementById('modal-servico').classList.remove('oculto');
+  }
+
+  function fecharModalServico() {
+    document.getElementById('modal-servico').classList.add('oculto');
+    document.getElementById('serv-item').value = '';
+    document.getElementById('serv-valor-servico').value = '';
+    document.getElementById('serv-valor-pecas').value = '';
+    document.getElementById('serv-dias').value = '';
+    document.getElementById('serv-gar-servico').value = '';
+    document.getElementById('serv-gar-pecas').value = '';
+  }
+
+  function salvarServico() {
+    const clienteId = document.getElementById('serv-cliente').value;
+    if (!clienteId) {
+      alert('Selecione um cliente!');
+      return;
+    }
+    
+    const item = document.getElementById('serv-item').value.trim();
+    const valorServico = parseFloat(document.getElementById('serv-valor-servico').value) || 0;
+    const valorPecas = parseFloat(document.getElementById('serv-valor-pecas').value) || 0;
+    const dias = document.getElementById('serv-dias').value.trim();
+    const garServico = document.getElementById('serv-gar-servico').value.trim();
+    const garPecas = document.getElementById('serv-gar-pecas').value.trim();
+
+    if (valorServico === 0 && valorPecas === 0) {
+      alert('Coloca pelo menos um valor (serviço ou peças)!');
+      return;
+    }
+
+    salvarServicoDados(clienteId, item, valorServico, valorPecas, dias, garServico, garPecas);
+    fecharModalServico();
+  }
+
+  function salvarServicoDados(clienteId, item, valorServico, valorPecas, dias, garServico, garPecas) {
+    const servico = {
+      id: Date.now(),
+      clienteId: parseInt(clienteId),
+      item,
+      valorServico,
+      valorPecas,
       valorTotal: valorServico + valorPecas,
-      garServico, garPecas,
+      dias,
+      garServico,
+      garPecas,
       hora: new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}),
       data: new Date().toLocaleDateString('pt-BR')
     };
 
-    let vendas = JSON.parse(localStorage.getItem('vendasJose') || '[]');
-    vendas.unshift(venda);
-    localStorage.setItem('vendasJose', JSON.stringify(vendas));
+    let servicos = JSON.parse(localStorage.getItem('servicosJose') || '[]');
+    servicos.unshift(servico);
+    localStorage.setItem('servicosJose', JSON.stringify(servicos));
 
-    fecharModal();
-    atualizarTela();
+    atualizarListaServicos();
   }
 
-  function enviarComprovante(id) {
-    const vendas = JSON.parse(localStorage.getItem('vendasJose') || '[]');
-    const v = vendas.find(x => x.id === id);
-    if (!v) return;
-
-    if (!v.zap || v.zap.length < 10) {
-      alert('O cliente não tem WhatsApp cadastrado. Edite a venda e adicione o número.');
+  function enviarComprovante(servicoId) {
+    const servicos = JSON.parse(localStorage.getItem('servicosJose') || '[]');
+    const clientes = JSON.parse(localStorage.getItem('clientesJose') || '[]');
+    const s = servicos.find(x => x.id === servicoId);
+    const c = clientes.find(x => x.id === s.clienteId);
+    
+    if (!c || !c.zap) {
+      alert('Cliente sem WhatsApp cadastrado!');
       return;
     }
 
-    const total = (v.valorServico + v.valorPecas).toFixed(2).replace('.', ',');
-    const servico = v.valorServico ? 'R$ ' + v.valorServico.toFixed(2).replace('.', ',') : '—';
-    const pecas = v.valorPecas ? 'R$ ' + v.valorPecas.toFixed(2).replace('.', ',') : '—';
-    const garS = v.garServico ? v.garServico + ' dias' : 'Não informada';
-    const garP = v.garPecas || 'Não informada';
+    const total = s.valorTotal.toFixed(2).replace('.', ',');
+    const servico = s.valorServico ? 'R$ ' + s.valorServico.toFixed(2).replace('.', ',') : '—';
+    const pecas = s.valorPecas ? 'R$ ' + s.valorPecas.toFixed(2).replace('.', ',') : '—';
+    const dias = s.dias ? s.dias + ' dia(s)' : 'Não informado';
+    const garS = s.garServico ? s.garServico + ' dias' : 'Não informada';
+    const garP = s.garPecas || 'Não informada';
 
     const msg = 
-`Olá, ${v.cliente}! 👋
+`Olá, ${c.nome}! 👋
 Aqui é o José, da Oficina.
 
 🔧 *RESUMO DO SERVIÇO*
 ━━━━━━━━━━━━━━━━━━━
-🚗 Veículo: ${v.modelo || '—'} ${v.ano || ''}
-🛠️ Serviço: ${v.item}
+🚗 Veículo: ${c.veiculo || '—'}
+🛠️ Serviço: ${s.item}
+⏱️ Dias de serviço: ${dias}
 
 💰 *VALORES*
 • Mão de obra: ${servico}
@@ -362,8 +597,7 @@ Aqui é o José, da Oficina.
 Qualquer dúvida, estou à disposição!
 Abraço, José 🔧`;
 
-    // 55 + zap (remove o que tiver de não-dígito)
-    const numero = '55' + v.zap;
+    const numero = '55' + c.zap;
     window.open(`https://wa.me/${numero}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
@@ -372,29 +606,31 @@ Abraço, José 🔧`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  function atualizarTela() {
-    const vendas = JSON.parse(localStorage.getItem('vendasJose') || '[]');
-    const lista = document.getElementById('lista-vendas');
+  function atualizarListaServicos() {
+    const servicos = JSON.parse(localStorage.getItem('servicosJose') || '[]');
+    const clientes = JSON.parse(localStorage.getItem('clientesJose') || '[]');
+    const lista = document.getElementById('lista-servicos');
     let total = 0;
     const hoje = new Date().toLocaleDateString('pt-BR');
 
     lista.innerHTML = '';
-    const vendasHoje = vendas.filter(v => v.data === hoje);
+    const servicosHoje = servicos.filter(s => s.data === hoje);
     
-    vendasHoje.forEach(v => {
-      total += v.valorTotal;
-      const detalhes = [v.item, v.modelo, v.ano].filter(Boolean).join(' • ');
+    servicosHoje.forEach(s => {
+      const c = clientes.find(x => x.id === s.clienteId);
+      total += s.valorTotal;
+      const dias = s.dias ? s.dias + ' dia(s)' : '';
       lista.innerHTML += `
-        <div class="item-venda">
+        <div class="item-servico">
           <div class="item-topo">
             <div class="item-info">
-              <strong>${v.cliente}</strong>
-              <div class="item-detalhe">${detalhes}</div>
-              <div class="item-hora">${v.hora} • Serviço: R$ ${(v.valorServico||0).toFixed(2).replace('.',',')} | Peças: R$ ${(v.valorPecas||0).toFixed(2).replace('.',',')}</div>
+              <strong>${c ? c.nome : 'Cliente removido'}</strong>
+              <div class="item-detalhe">${s.item} ${dias ? '• ' + dias : ''}</div>
+              <div class="item-hora">${s.hora} • Serviço: R$ ${(s.valorServico||0).toFixed(2).replace('.',',')} | Peças: R$ ${(s.valorPecas||0).toFixed(2).replace('.',',')}</div>
             </div>
-            <div class="item-valor">R$ ${v.valorTotal.toFixed(2).replace('.', ',')}</div>
+            <div class="item-valor">R$ ${s.valorTotal.toFixed(2).replace('.', ',')}</div>
           </div>
-          <button class="btn-enviar" onclick="enviarComprovante(${v.id})">
+          <button class="btn-enviar" onclick="enviarComprovante(${s.id})">
             📲 Enviar comprovante via WhatsApp
           </button>
         </div>
@@ -402,10 +638,61 @@ Abraço, José 🔧`;
     });
 
     document.getElementById('total-dia').innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
-    document.getElementById('qtd-vendas').innerText = `${vendasHoje.length} venda(s) hoje`;
+    document.getElementById('qtd-servicos').innerText = `${servicosHoje.length} serviço(s) hoje`;
   }
 
-  atualizarTela();
+  function atualizarListaClientes() {
+    const clientes = JSON.parse(localStorage.getItem('clientesJose') || '[]');
+    const servicos = JSON.parse(localStorage.getItem('servicosJose') || '[]');
+    const lista = document.getElementById('lista-clientes');
+
+    lista.innerHTML = '';
+    if (clientes.length === 0) {
+      lista.innerHTML = '<p style="text-align:center; color:#666; padding:40px;">Nenhum cliente cadastrado.<br>Toque no + para adicionar.</p>';
+      return;
+    }
+    
+    clientes.forEach(c => {
+      const qtdServicos = servicos.filter(s => s.clienteId === c.id).length;
+      lista.innerHTML += `
+        <div class="item-cliente" onclick="verHistorico(${c.id})">
+          <strong>${c.nome}</strong>
+          <span>📱 ${c.zap} • 🚗 ${c.veiculo || 'Não informado'} • ${qtdServicos} serviço(s)</span>
+        </div>
+      `;
+    });
+  }
+
+  function verHistorico(clienteId) {
+    const clientes = JSON.parse(localStorage.getItem('clientesJose') || '[]');
+    const servicos = JSON.parse(localStorage.getItem('servicosJose') || '[]');
+    const c = clientes.find(x => x.id === clienteId);
+    
+    document.getElementById('hist-titulo').innerText = `📋 Histórico de ${c.nome}`;
+    
+    const servicosCliente = servicos.filter(s => s.clienteId === clienteId);
+    const conteudo = document.getElementById('hist-conteudo');
+    
+    if (servicosCliente.length === 0) {
+      conteudo.innerHTML = '<p style="color:#666;">Nenhum serviço registrado ainda.</p>';
+    } else {
+      conteudo.innerHTML = servicosCliente.map(s => `
+        <div class="historico-item">
+          <strong>${s.data} às ${s.hora}</strong>
+          <span>${s.item} • R$ ${s.valorTotal.toFixed(2).replace('.', ',')}</span>
+        </div>
+      `).join('');
+    }
+    
+    document.getElementById('modal-historico').classList.remove('oculto');
+  }
+
+  function fecharModalHistorico() {
+    document.getElementById('modal-historico').classList.add('oculto');
+  }
+
+  // Inicialização
+  atualizarListaServicos();
 </script>
 
 </body>
