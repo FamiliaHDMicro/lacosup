@@ -45,16 +45,12 @@
   .lista-agendas .item { background:#fff; padding:16px; border-radius:10px; margin-bottom:10px; border-left:5px solid var(--laranja); display:flex; justify-content:space-between; align-items:center; }
   footer { text-align:center; padding:20px; color:var(--cinza); font-size:13px; }
   footer a { color:var(--laranja); text-decoration:none; font-weight:bold; }
-
-  /* TELAS */
   .tela { display:none; }
   .tela.ativa { display:block; }
   .passos { display:flex; gap:6px; margin-bottom:20px; }
   .passo { flex:1; text-align:center; font-size:12px; font-weight:bold; color:#bbb; padding-bottom:8px; border-bottom:3px solid #eee; }
   .passo.done { color:var(--verde); border-color:var(--verde); }
   .passo.now { color:var(--laranja); border-color:var(--laranja); }
-
-  /* PRÉVIA */
   .previa { background:var(--creme); border:2px solid var(--laranja); border-radius:12px; padding:20px; }
   .previa-topo { background:var(--preto); color:#fff; border-radius:10px; padding:16px; display:flex; align-items:center; gap:12px; margin-bottom:14px; }
   .previa-topo .pl { width:48px; height:48px; background:#fff; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:22px; overflow:hidden; flex-shrink:0; }
@@ -73,18 +69,16 @@
   .previa-lanc { background:#fff; border-radius:8px; padding:12px; border-left:4px solid var(--verde); margin-bottom:8px; }
   .previa-lanc .ln { display:flex; justify-content:space-between; font-weight:bold; }
   .previa-lanc .ls { font-size:12px; color:var(--cinza); margin-top:2px; }
-
-  /* PIX */
   .pix-box { background:#fff; border:2px solid var(--verde); border-radius:12px; padding:20px; text-align:center; }
   .pix-valor { font-size:32px; font-weight:bold; color:var(--verde); margin:10px 0; }
   .pix-chave { background:var(--creme); border:2px dashed var(--laranja); border-radius:8px; padding:14px; font-size:16px; font-weight:bold; word-break:break-all; margin:12px 0; }
   .pix-passos { text-align:left; background:var(--creme); border-radius:8px; padding:14px; font-size:14px; margin:14px 0; }
   .pix-passos li { margin-bottom:6px; }
-
-  /* LINK FINAL */
   .link-box { background:#fff; border:2px solid var(--verde); border-radius:12px; padding:20px; margin-top:16px; }
-  .link-url { word-break:break-all; background:var(--creme); padding:12px; border-radius:8px; font-size:13px; margin:12px 0; border:1px solid #ddd; }
-  .aviso-conf { background:#FFF8E1; border-left:4px solid var(--amarelo, #F9A825); padding:14px; border-radius:8px; font-size:14px; margin-top:12px; }
+  .link-url { word-break:break-all; background:var(--creme); padding:12px; border-radius:8px; font-size:14px; margin:12px 0; border:1px solid #ddd; font-weight:bold; color:var(--verde); }
+  .link-longo { font-size:11px; color:var(--cinza); background:#F5F5F5; padding:8px; border-radius:6px; margin-top:8px; word-break:break-all; }
+  .aviso-conf { background:#FFF8E1; border-left:4px solid #F9A825; padding:14px; border-radius:8px; font-size:14px; margin-top:12px; }
+  .carregando { text-align:center; padding:20px; color:var(--cinza); }
 </style>
 </head>
 <body>
@@ -92,7 +86,6 @@
   <div class="logo-box"><div class="icon">📒</div><h1>Criador de Agendas</h1></div>
   <div class="badge">R$ 9,00 por agenda</div>
 </header>
-
 <div class="wrap">
   <div class="passos">
     <div class="passo now" id="p1">1. Criar</div>
@@ -101,7 +94,6 @@
     <div class="passo" id="p4">4. Link</div>
   </div>
 
-  <!-- TELA 1: CRIAR -->
   <div class="tela ativa" id="tela1">
     <div class="card">
       <h2>Criar uma nova agenda</h2>
@@ -127,18 +119,16 @@
     </div>
   </div>
 
-  <!-- TELA 2: PRÉVIA -->
   <div class="tela" id="tela2">
     <div class="card">
       <h2>👀 Prévia da sua agenda</h2>
       <p style="color:var(--cinza); margin-bottom:16px;">É assim que sua agenda vai ficar. Se aprovar, o próximo passo é o pagamento.</p>
       <div class="previa" id="previa-box"></div>
       <button class="btn btn-laranja" onclick="irParaPagamento()">✅ Aprovar e Pagar R$ 9,00</button>
-      <button class="btn btn-claro" onclick="voltarTela(1)">↩ Voltar e Ajustar</button>
+      <button class="btn btn-claro" onclick="irTela(1)">↩ Voltar e Ajustar</button>
     </div>
   </div>
 
-  <!-- TELA 3: PAGAMENTO -->
   <div class="tela" id="tela3">
     <div class="card">
       <h2>💰 Pagamento via PIX</h2>
@@ -146,47 +136,47 @@
         <p style="font-weight:bold;">Sua agenda está pronta. Falta só o PIX:</p>
         <div class="pix-valor">R$ 9,00</div>
         <p style="font-size:14px; color:var(--cinza);">Chave PIX (CPF):</p>
-        <div class="pix-chave" id="pix-chave">290.292.738-01</div>
+        <div class="pix-chave">290.292.738-01</div>
         <button class="btn btn-verde" onclick="copiarPix()">📋 Copiar Chave PIX</button>
       </div>
       <div class="pix-passos">
         <strong>Como pagar:</strong>
         <ol style="padding-left:20px; margin-top:8px;">
-          <li>Abra o app do seu banco (Itaú ou outro)</li>
+          <li>Abra o app do seu banco</li>
           <li>Escolha <strong>PIX → Copia e Cola</strong></li>
           <li>Cole a chave acima e pague <strong>R$ 9,00</strong></li>
           <li>Volte aqui e clique no botão verde abaixo</li>
         </ol>
       </div>
       <button class="btn btn-zap" onclick="enviarComprovante()">📲 Já paguei — Enviar comprovante no WhatsApp</button>
-      <button class="btn btn-claro" onclick="voltarTela(2)">↩ Voltar à Prévia</button>
+      <button class="btn btn-claro" onclick="irTela(2)">↩ Voltar à Prévia</button>
     </div>
   </div>
 
-  <!-- TELA 4: LINK -->
   <div class="tela" id="tela4">
     <div class="card">
       <h2>🎉 Seu link está pronto!</h2>
-      <div class="link-box">
-        <p style="font-weight:bold;">Este é o link da SUA agenda:</p>
-        <div class="link-url" id="link-url"></div>
-        <button class="btn btn-verde" onclick="copiarLink()">📋 Copiar Link</button>
-        <button class="btn btn-zap" onclick="enviarLink()">💬 Enviar para alguém</button>
+      <div id="link-status" class="carregando">⏳ Gerando link curto...</div>
+      <div class="link-box" id="link-box" style="display:none;">
+        <p style="font-weight:bold;">🔗 Link CURTO da sua agenda:</p>
+        <div class="link-url" id="link-curto"></div>
+        <button class="btn btn-verde" onclick="copiarLinkCurto()">📋 Copiar Link Curto</button>
+        <button class="btn btn-zap" onclick="enviarLinkCurto()">💬 Enviar para alguém</button>
+        <p style="font-size:12px; color:var(--cinza); margin-top:10px;">Link completo (longo):</p>
+        <div class="link-longo" id="link-longo"></div>
       </div>
       <div class="aviso-conf">
-        ⏳ <strong>Confirmação:</strong> assim que o Luis confirmar seu PIX, sua agenda está liberada pra sempre. Você já pode usar o link — os dados ficam <strong>só no seu celular</strong>.
+        ⏳ <strong>Confirmação:</strong> assim que o Luis confirmar seu PIX, sua agenda está liberada pra sempre. Os dados ficam <strong>só no seu celular</strong>.
       </div>
       <button class="btn btn-claro" onclick="novaAgenda()">➕ Criar outra agenda</button>
     </div>
   </div>
 
-  <!-- LISTA DE AGENDAS -->
   <div class="card">
     <h2>📒 Agendas criadas</h2>
     <div class="lista-agendas" id="lista"></div>
   </div>
 </div>
-
 <footer>Feito com 💛 por <a href="https://lacosup.pages.dev" target="_blank">Laços Social</a></footer>
 
 <script>
@@ -219,7 +209,6 @@
     for(let i=1;i<=4;i++){ const p=document.getElementById('p'+i); p.className='passo'+(i<n?' done':i===n?' now':''); }
     window.scrollTo(0,0);
   }
-  function voltarTela(n){ irTela(n); }
 
   function coletarDados(cb){
     const nome=document.getElementById('c-nome').value.trim();
@@ -264,22 +253,36 @@
     liberarLink();
   }
 
-  function liberarLink(){
-    const link=location.origin+'/agenda.html#'+codificar(AGENDAPEND);
-    document.getElementById('link-url').textContent=link;
-    document.getElementById('linkbox')&&0;
+  async function liberarLink(){
+    const linkLongo = location.origin+'/agenda.html#'+codificar(AGENDAPEND);
+    document.getElementById('link-longo').textContent = linkLongo;
+
+    // Tenta encurtar via tinyurl
+    let linkCurto = linkLongo;
+    let encurtou = false;
+    try {
+      const resp = await fetch('https://tinyurl.com/api-create.php?url=' + encodeURIComponent(linkLongo));
+      if(resp.ok){
+        const texto = await resp.text();
+        if(texto.startsWith('http')){ linkCurto = texto.trim(); encurtou = true; }
+      }
+    } catch(e){ console.log('Tinyurl falhou, usando link longo'); }
+
+    document.getElementById('link-curto').textContent = linkCurto;
+    document.getElementById('link-status').style.display='none';
+    document.getElementById('link-box').style.display='block';
+
     let guardadas=JSON.parse(localStorage.getItem('agendasCriadas')||'[]');
-    guardadas.push({id:AGENDAPEND.id,nome:AGENDAPEND.nome,loja:AGENDAPEND.loja,link,data:new Date().toLocaleDateString('pt-BR')});
+    guardadas.push({id:AGENDAPEND.id,nome:AGENDAPEND.nome,loja:AGENDAPEND.loja,link:linkCurto,linkLongo,data:new Date().toLocaleDateString('pt-BR'),encurtou});
     localStorage.setItem('agendasCriadas',JSON.stringify(guardadas));
     atualizarLista();
-    irTela(4);
   }
 
-  function copiarLink(){ navigator.clipboard.writeText(document.getElementById('link-url').textContent).then(()=>alert('✅ Link copiado!')); }
-  function enviarLink(){ const l=document.getElementById('link-url').textContent; const n=AGENDAPEND.nome; window.open('https://wa.me/?text='+encodeURIComponent('Oi '+n+'! 👋 Sua agenda de fiados tá pronta. Toque no link pra instalar:\n\n'+l),'_blank'); }
+  function copiarLinkCurto(){ navigator.clipboard.writeText(document.getElementById('link-curto').textContent).then(()=>alert('✅ Link copiado!')); }
+  function enviarLinkCurto(){ const l=document.getElementById('link-curto').textContent; const n=AGENDAPEND.nome; window.open('https://wa.me/?text='+encodeURIComponent('Oi '+n+'! 👋 Sua agenda de fiados tá pronta. Toque no link pra instalar:\n\n'+l),'_blank'); }
   function novaAgenda(){ AGENDAPEND=null; document.getElementById('c-nome').value=''; document.getElementById('c-loja').value=''; document.getElementById('c-logo').value=''; irTela(1); }
 
-  function atualizarLista(){ const g=JSON.parse(localStorage.getItem('agendasCriadas')||'[]'); const el=document.getElementById('lista'); if(g.length===0){ el.innerHTML='<p style="color:var(--cinza); text-align:center;">Nenhuma agenda criada ainda.</p>'; return; } el.innerHTML=g.map(a=>`<div class="item"><div><strong>${a.nome}</strong><br><span style="font-size:13px;color:var(--cinza);">${a.loja||'—'} • ${a.data}</span></div><a href="${a.link}" target="_blank" style="background:var(--laranja);color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;">ABRIR</a></div>`).join(''); }
+  function atualizarLista(){ const g=JSON.parse(localStorage.getItem('agendasCriadas')||'[]'); const el=document.getElementById('lista'); if(g.length===0){ el.innerHTML='<p style="color:var(--cinza); text-align:center;">Nenhuma agenda criada ainda.</p>'; return; } el.innerHTML=g.map(a=>`<div class="item"><div><strong>${a.nome}</strong><br><span style="font-size:13px;color:var(--cinza);">${a.loja||'—'} • ${a.data}${a.encurtou?' • 🔗 curto':''}</span></div><a href="${a.link}" target="_blank" style="background:var(--laranja);color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;">ABRIR</a></div>`).join(''); }
   atualizarLista();
 </script>
 </body>
