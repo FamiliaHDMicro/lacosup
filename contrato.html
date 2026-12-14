@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContratoSeguro - Triagem de Contratos para MEI</title>
+<style>
+  :root { --primary:#2563eb; --success:#16a34a; --warning:#ca8a04; --danger:#dc2626; --bg:#f8fafc; --card:#fff; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI', system-ui, sans-serif; background:var(--bg); color:#1e293b; line-height:1.6; min-height:100vh; display:flex; flex-direction:column; }
+  .container { max-width:800px; margin:0 auto; padding:2rem 1rem; flex:1; }
+  .header { text-align:center; margin-bottom:2rem; }
+  .logo-svg { width:110px; height:110px; margin-bottom:1rem; filter:drop-shadow(0 4px 6px rgba(37,99,235,0.2)); }
+  h1 { font-size:1.8rem; color:var(--primary); margin-bottom:0.5rem; }
+  .subtitle { color:#64748b; font-size:1rem; }
+  .card { background:var(--card); border-radius:12px; padding:2rem; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom:2rem; }
+  textarea { width:100%; min-height:200px; padding:1rem; border:2px solid #e2e8f0; border-radius:8px; font-size:1rem; resize:vertical; font-family:inherit; }
+  textarea:focus { outline:none; border-color:var(--primary); }
+  button { width:100%; padding:1rem; background:var(--primary); color:#fff; border:none; border-radius:8px; font-size:1.1rem; font-weight:600; cursor:pointer; margin-top:1rem; transition:transform 0.1s, opacity 0.2s; }
+  button:hover { opacity:0.9; }
+  button:active { transform:scale(0.98); }
+  .result-item { padding:1rem; border-radius:8px; margin-bottom:1rem; border-left:4px solid; }
+  .result-success { background:#f0fdf4; border-color:var(--success); }
+  .result-warning { background:#fefce8; border-color:var(--warning); }
+  .result-danger { background:#fef2f2; border-color:var(--danger); }
+  .result-info { background:#eff6ff; border-color:var(--primary); }
+  .result-title { font-weight:700; margin-bottom:0.3rem; display:flex; align-items:center; gap:0.5rem; }
+  .disclaimer { text-align:center; font-size:0.85rem; color:#94a3b8; margin-top:2rem; padding-top:1rem; border-top:1px solid #e2e8f0; }
+  .resumo { background:#fff; border-radius:12px; padding:16px 20px; margin-bottom:1rem; text-align:center; border:2px solid #e2e8f0; }
+  .resumo strong { font-size:1.3rem; color:var(--primary); }
+  @media (max-width:600px) { .container{padding:1rem;} .card{padding:1.5rem;} h1{font-size:1.5rem;} }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <svg class="logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1"/>
+        <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1"/>
+      </linearGradient></defs>
+      <path d="M100 20 L170 50 V110 C170 150 140 180 100 190 C60 180 30 150 30 110 V50 Z" fill="url(#shieldGrad)" stroke="#1e40af" stroke-width="3"/>
+      <rect x="70" y="60" width="60" height="80" rx="4" fill="white" opacity="0.9"/>
+      <line x1="80" y1="80" x2="120" y2="80" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+      <line x1="80" y1="95" x2="110" y2="95" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+      <line x1="80" y1="110" x2="115" y2="110" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="140" cy="140" r="25" fill="#16a34a"/>
+      <path d="M128 140 L137 149 L153 131" stroke="white" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1>ContratoSeguro</h1>
+    <p class="subtitle">Triagem automática de contratos para microempreendedores</p>
+  </header>
+
+  <main class="card">
+    <label for="contractText" style="display:block; margin-bottom:0.5rem; font-weight:600;">Cole seu contrato ou proposta abaixo:</label>
+    <textarea id="contractText" placeholder="Ex: Contrato de prestação de serviços de design gráfico..."></textarea>
+    <button onclick="analisarContrato()">🔍 Analisar Meu Contrato</button>
+  </main>
+
+  <div id="results"></div>
+
+  <footer class="disclaimer">
+    ⚠️ Esta ferramenta faz uma <strong>triagem automática por regras</strong> (palavras-chave). NÃO substitui consulta jurídica.<br>
+    Para decisões importantes, consulte um advogado. Seus dados NÃO são armazenados — a análise acontece no seu próprio celular.
+  </footer>
+</div>
+
+<script>
+  function analisarContrato() {
+    const texto = document.getElementById('contractText').value.trim();
+    const resultsDiv = document.getElementById('results');
+
+    if (!texto) { alert('Por favor, cole o texto do contrato primeiro.'); return; }
+    if (texto.length < 50) { alert('O texto parece muito curto. Cole o contrato completo para uma triagem adequada.'); return; }
+
+    const t = texto.toLowerCase();
+    const riscos = [], faltas = [], positivos = [], infos = [];
+
+    // --- RISCOS (palavras de alerta) ---
+    if (tem(t, ['irrevogável','irretratável'])) {
+      riscos.push({t:'Cláusula irretratável / irrevogável', d:'Você pode ficar preso ao contrato sem poder sair. Verifique se há condição de rescisão justa.'});
+    }
+    if (tem(t, ['exclusividade'])) {
+      riscos.push({t:'Exclusividade', d:'Contrato de exclusividade pode impedir você de trabalhar com outros clientes. Veja se há prazo ou contrapartida justa.'});
+    }
+    if (tem(t, ['sem limite','ilimitad','por tempo indeterminado'])) {
+      riscos.push({t:'Prazo ou responsabilidade ilimitada', d:'Termos "ilimitados" são perigosos. Todo contrato deveria ter limite de tempo ou de valor.'});
+    }
+    if (tem(t, ['multa']) && tem(t, ['rescisão','quebra','cancelamento'])) {
+      riscos.push({t:'Multa de rescisão', d:'Há multa para cancelamento. Confira o valor: se for maior que o contrato, é abusiva.'});
+    }
+    if (tem(t, ['cessão','transferência'])) {
+      riscos.push({t:'Cessão do contrato', d:'O contrato pode ser transferido a terceiros sem sua autorização. Exija que você tenha que aprovar.'});
+    }
+    if (tem(t, ['foro'])) {
+      infos.push({t:'Cláusula de foro', d:'O "foro" é a cidade onde disputas são resolvidas. Veja se é perto de você ou longe demais.'});
+    }
+
+    // --- FALTAS (o que deveria ter e não tem) ---
+    if (!tem(t, ['prazo','vigência','validade','duração'])) {
+      faltas.push({t:'Prazo / vigência', d:'Não encontrei prazo ou validade. Um contrato sem prazo deixa você exposto indefinidamente.'});
+    }
+    if (!tem(t, ['r$','reais','valor','preço','pagamento','honorário'])) {
+      faltas.push({t:'Valor / pagamento', d:'Não encontrei valor ou forma de pagamento. Quanto você vai receber e quando? Isso é essencial.'});
+    }
+    if (!tem(t, ['cpf','cnpj','contratante','contratado','nome'])) {
+      faltas.push({t:'Identificação das partes', d:'Não encontrei CPF/CNPJ ou nomes das partes. Sem isso, não se sabe com quem você está contratando.'});
+    }
+    if (!tem(t, ['rescisão','encerramento','termino','cancelamento'])) {
+      faltas.push({t:'Como encerrar', d:'Não encontrei como o contrato pode ser encerrado. Você precisa saber como sair dele.'});
+    }
+    if (!tem(t, ['garantia','responsabilidade'])) {
+      faltas.push({t:'Responsabilidade', d:'Não encontrei cláusula de responsabilidade/garantia. Quem responde se algo der errado?'});
+    }
+
+    // --- POSITIVOS (o que está bom) ---
+    if (tem(t, ['lgpd','dados pessoais','proteção de dados'])) {
+      positivos.push({t:'Menção a dados (LGPD)', d:'O contrato trata de dados pessoais. Bom sinal de cuidado com privacidade.'});
+    }
+    if (tem(t, ['confidencial','sigilo'])) {
+      positivos.push({t:'Cláusula de sigilo', d:'Há proteção de informação confidencial. Isso pode proteger seu negócio.'});
+    }
+    if (tem(t, ['prazo','vigência']) && tem(t, ['r$','reais','valor','pagamento'])) {
+      positivos.push({t:'Prazo e valor presentes', d:'O contrato define prazo e valores, que são os pontos mais básicos e importantes.'});
+    }
+
+    renderizar(riscos, faltas, positivos, infos);
+  }
+
+  function tem(texto, palavras) {
+    return palavras.some(p => texto.includes(p));
+  }
+
+  function renderizar(riscos, faltas, positivos, infos) {
+    const div = document.getElementById('results');
+    let html = '';
+
+    const totalAlertas = riscos.length + faltas.length;
+    html += `<div class="resumo">📋 Triagem concluída: <strong>${riscos.length}</strong> risco(s), <strong>${faltas.length}</strong> item faltando, <strong>${positivos.length}</strong> ponto positivo.</div>`;
+
+    riscos.forEach(r => {
+      html += `<div class="result-item result-danger"><div class="result-title">❌ ${r.t}</div><p>${r.d}</p></div>`;
+    });
+    faltas.forEach(f => {
+      html += `<div class="result-item result-warning"><div class="result-title">⚠️ Falta: ${f.t}</div><p>${f.d}</p></div>`;
+    });
+    infos.forEach(i => {
+      html += `<div class="result-item result-info"><div class="result-title">ℹ️ ${i.t}</div><p>${i.d}</p></div>`;
+    });
+    positivos.forEach(p => {
+      html += `<div class="result-item result-success"><div class="result-title">✅ ${p.t}</div><p>${p.d}</p></div>`;
+    });
+
+    if (!html.includes('result-')) {
+      html = '<div class="result-item result-success"><div class="result-title">✅ Nada crítico</div><p>Não encontrei palavras de alerta nesta triagem. Ainda assim, leia com calma antes de assinar.</p></div>';
+    }
+
+    div.innerHTML = html;
+    div.scrollIntoView({behavior:'smooth'});
+  }
+</script>
+</body>
+</html>
