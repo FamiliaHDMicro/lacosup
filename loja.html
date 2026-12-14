@@ -6,44 +6,29 @@
 <title>Laços Social - Apps já criados</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family: Arial, sans-serif; background:#F5F5F5; color:#222; line-height:1.6; padding:24px 16px; max-width:700px; margin:0 auto; }
-  
+  body { font-family: Arial, sans-serif; background:#F5F5F5; color:#222; line-height:1.6; padding:24px 16px; max-width:760px; margin:0 auto; }
   header { text-align:center; margin-bottom:24px; }
   .logo-icon { width:50px; height:50px; margin-bottom:10px; }
   h1 { font-size:26px; color:#1565C0; }
   .sub { font-size:16px; color:#555; margin-top:8px; }
   .destaque { font-size:15px; color:#2E7D32; font-weight:bold; margin-top:10px; }
-  
+  .secao { font-size:20px; color:#1565C0; margin:24px 0 12px; padding-bottom:6px; border-bottom:2px solid #E0E0E0; }
   .grid { display:grid; grid-template-columns:1fr; gap:16px; margin-bottom:24px; }
-  @media (min-width:500px) { .grid { grid-template-columns:1fr 1fr; } }
-  
-  .card {
-    background:#fff; border:2px solid #ddd; border-radius:12px;
-    padding:20px; display:flex; flex-direction:column;
-  }
+  @media (min-width:520px) { .grid { grid-template-columns:1fr 1fr; } }
+  .card { background:#fff; border:2px solid #ddd; border-radius:12px; padding:20px; display:flex; flex-direction:column; }
   .card-emoji { font-size:40px; margin-bottom:10px; }
   .card-nome { font-size:18px; font-weight:bold; color:#1565C0; margin-bottom:6px; }
   .card-desc { font-size:14px; color:#666; flex:1; margin-bottom:14px; }
   .card-preco { font-size:16px; font-weight:bold; color:#222; margin-bottom:12px; }
   .card-preco small { font-weight:normal; color:#888; }
-  
-  .btn {
-    display:block; width:100%; text-align:center; padding:14px;
-    border:none; border-radius:8px; font-size:15px; font-weight:bold;
-    cursor:pointer; text-decoration:none; margin-bottom:8px;
-  }
+  .btn { display:block; width:100%; text-align:center; padding:14px; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; text-decoration:none; margin-bottom:8px; }
   .btn-ver { background:#E3F2FD; color:#1565C0; border:2px solid #1565C0; }
   .btn-quero { background:#2E7D32; color:#fff; }
   .btn-quero:active { background:#1B5E20; }
-  
-  .sob-medida {
-    background:#1565C0; color:#fff; border-radius:12px; padding:24px;
-    text-align:center; margin-bottom:24px;
-  }
+  .sob-medida { background:#1565C0; color:#fff; border-radius:12px; padding:24px; text-align:center; margin-bottom:24px; }
   .sob-medida h2 { font-size:22px; margin-bottom:8px; }
   .sob-medida p { font-size:15px; margin-bottom:16px; opacity:0.95; }
   .sob-medida .btn { background:#fff; color:#1565C0; }
-  
   footer { text-align:center; color:#777; font-size:13px; padding:20px 0; }
   footer a { color:#1565C0; text-decoration:none; font-weight:bold; }
 </style>
@@ -60,69 +45,75 @@
   <p class="destaque">👇 Veja o que JÁ foi criado aqui. Quer um assim?</p>
 </header>
 
+<div class="secao">🛒 Apps Prontos (R$ 9, uma vez só)</div>
 <div class="grid">
 
   <div class="card">
     <div class="card-emoji">♻️</div>
-    <div class="card-nome">Recibo de Reciclagem</div>
-    <div class="card-desc">Para catadores. Registre peso, material e valor. Prove sua venda no WhatsApp.</div>
-    <div class="card-preco">R$ 9 <small>(uma vez só)</small></div>
+    <div class="card-nome">ReciboFácil</div>
+    <div class="card-desc">Recibo de reciclagem, recibo de serviço e cartão fidelidade. Profissionalize seu atendimento.</div>
+    <div class="card-preco">R$ 9 <small>(uma vez)</small></div>
     <a class="btn btn-ver" href="recibo.html" target="_blank">👀 Ver como funciona</a>
-    <a class="btn btn-quero" href="https://wa.me/5517992644042?text=Quero%20o%20app%20Recibo%20de%20Reciclagem%20(R%249)">💬 Quero este</a>
-  </div>
-
-  <div class="card">
-    <div class="card-emoji">🔧</div>
-    <div class="card-nome">Recibo de Serviço</div>
-    <div class="card-desc">Para prestadores. Gere recibo profissional em segundos, com sua logo.</div>
-    <div class="card-preco">R$ 9 <small>(uma vez só)</small></div>
-    <a class="btn btn-ver" href="recibo.html" target="_blank">👀 Ver como funciona</a>
-    <a class="btn btn-quero" href="https://wa.me/5517992644042?text=Quero%20o%20app%20Recibo%20de%20Servico%20(R%249)">💬 Quero este</a>
-  </div>
-
-  <div class="card">
-    <div class="card-emoji">🎫</div>
-    <div class="card-nome">Cartão Fidelidade</div>
-    <div class="card-desc">Crie cartão digital com a cara da sua loja. Clientes voltam mais.</div>
-    <div class="card-preco">R$ 9 <small>(uma vez só)</small></div>
-    <a class="btn btn-ver" href="recibo.html" target="_blank">👀 Ver como funciona</a>
-    <a class="btn btn-quero" href="https://wa.me/5517992644042?text=Quero%20o%20app%20Cartao%20Fidelidade%20(R%249)">💬 Quero este</a>
+    <a class="btn btn-quero" href="https://wa.me/5517992644042?text=Quero%20o%20app%20ReciboFacil%20(R%249)">💬 Quero este</a>
   </div>
 
   <div class="card">
     <div class="card-emoji">🌅</div>
     <div class="card-nome">Gerador Bom Dia</div>
-    <div class="card-desc">Frases prontas que vendem. Para status, stories e WhatsApp do cliente.</div>
-    <div class="card-preco">R$ 9 <small>(uma vez só)</small></div>
+    <div class="card-desc">365 frases de bom dia que vendem. Motivação, fé e loja. Pronto pro status e WhatsApp.</div>
+    <div class="card-preco">R$ 9 <small>(uma vez)</small></div>
     <a class="btn btn-ver" href="bomdia.html" target="_blank">👀 Ver como funciona</a>
     <a class="btn btn-quero" href="https://wa.me/5517992644042?text=Quero%20o%20app%20Gerador%20Bom%20Dia%20(R%249)">💬 Quero este</a>
   </div>
 
   <div class="card">
-    <div class="card-emoji">📖</div>
-    <div class="card-nome">365 Frases de Vendas</div>
-    <div class="card-desc">Um ano de bom dia que abre sua loja. Motivação, fé e vendas.</div>
-    <div class="card-preco">R$ 9 <small>(uma vez só)</small></div>
-    <a class="btn btn-ver" href="bomdia.html" target="_blank">👀 Ver como funciona</a>
-    <a class="btn btn-quero" href="https://wa.me/5517992644042?text=Quero%20o%20app%20365%20Frases%20(R%249)">💬 Quero este</a>
-  </div>
-
-  <div class="card">
     <div class="card-emoji">📄</div>
-    <div class="card-nome">ContratoSeguro (MEI)</div>
-    <div class="card-desc">Cole seu contrato e receba uma triagem. Não substitui advogado.</div>
-    <div class="card-preco">R$ 9 <small>(uma vez só)</small></div>
+    <div class="card-nome">ContratoSeguro</div>
+    <div class="card-desc">Triagem de contratos para MEI. Aponta riscos e o que falta. Não substitui advogado.</div>
+    <div class="card-preco">R$ 9 <small>(uma vez)</small></div>
     <a class="btn btn-ver" href="contrato.html" target="_blank">👀 Ver como funciona</a>
     <a class="btn btn-quero" href="https://wa.me/5517992644042?text=Quero%20o%20app%20ContratoSeguro%20(R%249)">💬 Quero este</a>
   </div>
 
   <div class="card">
+    <div class="card-emoji">🛒</div>
+    <div class="card-nome">Frente de Caixa</div>
+    <div class="card-desc">Mini PDV no celular. Câmera lê código de barras, controla estoque e vendas do dia.</div>
+    <div class="card-preco">R$ 9 <small>(uma vez)</small></div>
+    <a class="btn btn-ver" href="frente-caixa.html" target="_blank">👀 Ver como funciona</a>
+    <a class="btn btn-quero" href="https://wa.me/5517992644042?text=Quero%20o%20app%20Frente%20de%20Caixa%20(R%249)">💬 Quero este</a>
+  </div>
+
+  <div class="card">
+    <div class="card-emoji">📒</div>
+    <div class="card-nome">Criador de Agendas</div>
+    <div class="card-desc">Crie seu caderninho de fiados com link próprio. Receber, pagar, vencidos, cobrar no zap.</div>
+    <div class="card-preco">R$ 9 <small>por agenda</small></div>
+    <a class="btn btn-ver" href="criador-agendas.html" target="_blank">👀 Ver como funciona</a>
+    <a class="btn btn-quero" href="https://wa.me/5517992644042?text=Quero%20o%20app%20Criador%20de%20Agendas%20(R%249)">💬 Quero este</a>
+  </div>
+
+</div>
+
+<div class="secao">🎯 Apps Sob Medida (R$ 12/mês + suporte)</div>
+<div class="grid">
+
+  <div class="card">
     <div class="card-emoji">🔩</div>
     <div class="card-nome">Oficina do José</div>
-    <div class="card-desc">App sob medida: voz, comprovante no zap, histórico de cliente.</div>
+    <div class="card-desc">Voz, comprovante no zap, histórico de cliente, logo da oficina. Feito sob medida.</div>
     <div class="card-preco">R$ 12 <small>/mês (sob medida)</small></div>
     <a class="btn btn-ver" href="jose-oficina.html" target="_blank">👀 Ver como funciona</a>
     <a class="btn btn-quero" href="https://wa.me/5517992644042?text=Quero%20um%20app%20sob%20medida%20como%20a%20Oficina">💬 Quero um assim</a>
+  </div>
+
+  <div class="card">
+    <div class="card-emoji">🧁</div>
+    <div class="card-nome">Confeitaria da Dirce</div>
+    <div class="card-desc">Precificação de doces, rótulo com código de barras, controle de validade, TTS e letras grandes.</div>
+    <div class="card-preco">R$ 12 <small>/mês (sob medida)</small></div>
+    <a class="btn btn-ver" href="dirce-confeitaria.html" target="_blank">👀 Ver como funciona</a>
+    <a class="btn btn-quero" href="https://wa.me/5517992644042?text=Quero%20um%20app%20sob%20medida%20de%20confeitaria">💬 Quero um assim</a>
   </div>
 
   <div class="card">
@@ -138,7 +129,7 @@
 
 <div class="sob-medida">
   <h2>🎯 Não achou o seu?</h2>
-  <p>Eu crio um app <strong>só seu</strong>, do seu jeito, com suporte humano no WhatsApp. R$ 12/mês.</p>
+  <p>Eu crio um app <strong>só seu</strong>, do seu jeito, com suporte humano no WhatsApp. A partir de R$ 12/mês.</p>
   <a class="btn" href="index.html">✨ Criar meu app sob medida</a>
 </div>
 
