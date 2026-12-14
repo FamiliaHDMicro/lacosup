@@ -6,32 +6,196 @@
 <title>Laços Social - Apps feitos com cuidado</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family: Arial, sans-serif; background:#F5F5F5; color:#222; line-height:1.7; padding:24px 16px; max-width:600px; margin:0 auto; }
+  body {
+    font-family: Arial, sans-serif;
+    background:#F5F5F5;
+    color:#222;
+    line-height:1.7;
+    padding:24px 16px;
+    max-width:600px;
+    margin:0 auto;
+  }
   
-  /* LOGO DO LAÇOS SOCIAL */
+  /* LOGO E CABEÇALHO */
   header { text-align:center; margin-bottom:28px; display:flex; flex-direction:column; align-items:center; }
   .logo-icon { width:50px; height:50px; margin-bottom:10px; }
   h1 { font-size:28px; color:#1565C0; }
   .sub { font-size:16px; color:#555; margin-top:6px; }
   
-  .bloco { background:#fff; border:2px solid #ddd; border-radius:10px; padding:20px; margin-bottom:16px; }
+  .bloco {
+    background:#fff;
+    border:2px solid #ddd;
+    border-radius:10px;
+    padding:20px;
+    margin-bottom:16px;
+  }
   .pergunta { font-size:20px; font-weight:bold; margin-bottom:14px; }
-  .opcao { display:block; width:100%; text-align:left; background:#fff; border:2px solid #ccc; border-radius:8px; padding:18px; margin-bottom:12px; font-size:17px; cursor:pointer; }
+  .sub-pergunta { font-size:15px; color:#666; margin-bottom:14px; }
+  
+  /* MODELOS (Cardápio) */
+  .modelos-grid {
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .modelo-btn {
+    background:#fff;
+    border:2px solid #ccc;
+    border-radius:8px;
+    padding:16px 12px;
+    font-size:15px;
+    cursor:pointer;
+    text-align:center;
+    transition: all 0.2s;
+  }
+  .modelo-btn:hover { border-color:#1565C0; background:#E3F2FD; }
+  .modelo-btn.escolhido { border-color:#1565C0; background:#E3F2FD; }
+  .modelo-emoji { font-size:28px; display:block; margin-bottom:6px; }
+  
+  .opcao {
+    display:block;
+    width:100%;
+    text-align:left;
+    background:#fff;
+    border:2px solid #ccc;
+    border-radius:8px;
+    padding:18px;
+    margin-bottom:12px;
+    font-size:17px;
+    cursor:pointer;
+  }
   .opcao:hover { border-color:#1565C0; background:#E3F2FD; }
-  .campo { width:100%; padding:14px; font-size:16px; border:2px solid #ccc; border-radius:8px; margin-top:8px; }
-  .botao-continuar { display:block; width:100%; background:#1565C0; color:#fff; border:none; border-radius:8px; padding:18px; font-size:18px; font-weight:bold; cursor:pointer; margin-top:16px; }
+  .campo {
+    width:100%;
+    padding:14px;
+    font-size:16px;
+    border:2px solid #ccc;
+    border-radius:8px;
+    margin-top:8px;
+  }
+  .botao-continuar {
+    display:block;
+    width:100%;
+    background:#1565C0;
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:18px;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:16px;
+  }
   .oculto { display:none !important; }
-  .aviso { background:#FFF8E1; border-left:4px solid #F9A825; padding:14px; border-radius:6px; font-size:15px; margin-top:16px; }
+  .aviso {
+    background:#FFF8E1;
+    border-left:4px solid #F9A825;
+    padding:14px;
+    border-radius:6px;
+    font-size:15px;
+    margin-top:16px;
+  }
   footer { text-align:center; color:#777; font-size:14px; margin-top:24px; }
 
-  .linha-zap { display:flex; align-items:center; gap:8px; margin-top:8px; }
-  .prefixo-55 { background:#eee; color:#666; border:2px solid #ccc; border-radius:8px; padding:14px 12px; font-size:16px; font-weight:bold; white-space:nowrap; }
+  .linha-zap {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:8px;
+  }
+  .prefixo-55 {
+    background:#eee;
+    color:#666;
+    border:2px solid #ccc;
+    border-radius:8px;
+    padding:14px 12px;
+    font-size:16px;
+    font-weight:bold;
+    white-space:nowrap;
+  }
   .campo-ddd { width:70px; text-align:center; }
   .campo-num { flex:1; }
 
+  /* INTERRUPTORES DE ACESSIBILIDADE */
+  .toggle-grupo {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px;
+    background:#fff;
+    border:2px solid #ddd;
+    border-radius:8px;
+    margin-bottom:10px;
+  }
+  .toggle-label { font-size:16px; color:#333; }
+  .toggle-switch {
+    position:relative;
+    width:50px;
+    height:28px;
+    background:#ccc;
+    border-radius:14px;
+    cursor:pointer;
+    transition: background 0.3s;
+  }
+  .toggle-switch.ativo { background:#1565C0; }
+  .toggle-switch::after {
+    content:'';
+    position:absolute;
+    top:3px;
+    left:3px;
+    width:22px;
+    height:22px;
+    background:#fff;
+    border-radius:50%;
+    transition: transform 0.3s;
+  }
+  .toggle-switch.ativo::after { transform: translateX(22px); }
+
+  /* ESCOLHA DE COR */
+  .cores-grid {
+    display:flex;
+    justify-content:center;
+    gap:16px;
+    margin-top:12px;
+  }
+  .cor-opcao {
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    border:3px solid transparent;
+    cursor:pointer;
+    transition: transform 0.2s;
+  }
+  .cor-opcao:hover { transform: scale(1.1); }
+  .cor-opcao.escolhida { border-color:#222; transform: scale(1.15); }
+  .cor-azul { background:#1565C0; }
+  .cor-verde { background:#2E7D32; }
+  .cor-vermelho { background:#C62828; }
+  .cor-roxo { background:#6A1B9A; }
+
   /* OFICINA */
-  .oficina { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(245,245,245,0.98); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; z-index:999; }
-  .oficina-card { background:#fff; border:2px solid #1565C0; border-radius:12px; padding:32px 24px; max-width:500px; width:100%; text-align:center; box-shadow:0 4px 20px rgba(0,0,0,0.1); }
+  .oficina {
+    position:fixed;
+    top:0; left:0; right:0; bottom:0;
+    background:rgba(245,245,245,0.98);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    z-index:999;
+  }
+  .oficina-card {
+    background:#fff;
+    border:2px solid #1565C0;
+    border-radius:12px;
+    padding:32px 24px;
+    max-width:500px;
+    width:100%;
+    text-align:center;
+    box-shadow:0 4px 20px rgba(0,0,0,0.1);
+  }
   .oficina-titulo { font-size:22px; color:#1565C0; margin-bottom:20px; font-weight:bold; }
   .oficina-animacao { font-size:60px; margin:20px 0; min-height:80px; display:flex; align-items:center; justify-content:center; gap:12px; }
   .emoji-animado { display:inline-block; animation: girar 2s linear infinite; }
@@ -50,7 +214,6 @@
 <body>
 
 <header>
-  <!-- LOGO LAÇOS SOCIAL (Nó/Elo) -->
   <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
@@ -59,6 +222,7 @@
   <p class="sub">Apps feitos com cuidado para você.</p>
 </header>
 
+<!-- BLOCO 1: Filtro de intenção -->
 <div class="bloco" id="bloco1">
   <p class="pergunta">O que você busca hoje?</p>
   <button class="opcao" data-destino="criar">🛠️ Quero criar um app útil para meu dia a dia ou negócio</button>
@@ -76,27 +240,60 @@
 <div class="bloco oculto" id="msg-curioso">
   <p class="pergunta">Sem problema! 🔍</p>
   <p>Você pode explorar tudo aqui sem se cadastrar.</p>
-  <button class="botao-continuar" onclick="irParaPergunta1()">Quero explorar</button>
+  <button class="botao-continuar" onclick="irParaModelos()">Quero explorar</button>
 </div>
 
+<!-- BLOCO 2: Cardápio de Modelos -->
+<div class="bloco oculto" id="bloco-modelos">
+  <p class="pergunta">Qual tipo de app você precisa?</p>
+  <p class="sub-pergunta">Escolha o mais parecido com seu trabalho:</p>
+  
+  <div class="modelos-grid">
+    <button class="modelo-btn" data-modelo="mecanico">
+      <span class="modelo-emoji">🔧</span>
+      Mecânico / Oficina
+    </button>
+    <button class="modelo-btn" data-modelo="barbearia">
+      <span class="modelo-emoji">✂️</span>
+      Barbearia / Salão
+    </button>
+    <button class="modelo-btn" data-modelo="confeitaria">
+      <span class="modelo-emoji">🍰</span>
+      Confeitaria / Bolos
+    </button>
+    <button class="modelo-btn" data-modelo="entregas">
+      <span class="modelo-emoji">🛵</span>
+      Entregas / Motoboy
+    </button>
+  </div>
+  
+  <button class="opcao" onclick="escolherModelo('outro')">
+    ✍️ Outro tipo de trabalho (vou descrever)
+  </button>
+</div>
+
+<!-- BLOCO 3: Pergunta 1 -->
 <div class="bloco oculto" id="bloco2">
   <p class="pergunta">O que você busca em um app hoje?</p>
   <input type="text" class="campo" id="resposta1" placeholder="Ex: organizar minhas contas, lembrar remédios...">
   <button class="botao-continuar" onclick="irParaPergunta2()">Próxima</button>
 </div>
 
+<!-- BLOCO 4: Pergunta 2 -->
 <div class="bloco oculto" id="bloco3">
   <p class="pergunta">Se fosse para criar algo APENAS seu, que ninguém mais usaria, o que seria?</p>
   <textarea class="campo" id="resposta2" rows="4" placeholder="Pode ser simples. Ex: um lugar só meu pra anotar gastos..."></textarea>
   <button class="botao-continuar" onclick="mostrarResumo()">Próxima</button>
 </div>
 
+<!-- BLOCO 5: Resumo + Dados -->
 <div class="bloco oculto" id="bloco4">
   <p class="pergunta">Entendi! 💙</p>
   <div class="aviso" id="resumo-texto"></div>
   <p style="margin-top:16px;">Seu app será único e feito sob medida para você.</p>
   <p style="margin-top:10px;">Apps reais precisam de manutenção e segurança. Sem proteção ativa, ficam vulneráveis a pragas como <strong>Trojan-Banker</strong>, <strong>Ransomware LockBit</strong> e <strong>Spyware Pegasus</strong>.</p>
   <p style="margin-top:10px;">Sua assinatura garante que seu app nunca fique obsoleto, seus dados blindados, e suporte humano direto no WhatsApp.</p>
+  
   <p class="pergunta" style="margin-top:24px;">Para começar, só precisamos de:</p>
   <input type="text" class="campo" id="nome" placeholder="Seu nome">
   <div class="linha-zap">
@@ -104,17 +301,46 @@
     <input type="tel" class="campo campo-ddd" id="ddd" placeholder="11" maxlength="2" inputmode="numeric">
     <input type="tel" class="campo campo-num" id="numero" placeholder="99999-8888" maxlength="10" inputmode="numeric">
   </div>
+  
+  <!-- BLOCO 6: Acessibilidade -->
+  <p class="pergunta" style="margin-top:24px;">Quer deixar seu app mais acessível?</p>
+  <p class="sub-pergunta">Ative o que fizer sentido para você:</p>
+  
+  <div class="toggle-grupo">
+    <span class="toggle-label">🔠 Letras bem grandes</span>
+    <div class="toggle-switch" id="toggle-letras" onclick="toggleAtivar(this)"></div>
+  </div>
+  <div class="toggle-grupo">
+    <span class="toggle-label">🎨 Alto contraste (preto e branco)</span>
+    <div class="toggle-switch" id="toggle-contraste" onclick="toggleAtivar(this)"></div>
+  </div>
+  <div class="toggle-grupo">
+    <span class="toggle-label">🔊 O app lê as coisas pra mim (TTS)</span>
+    <div class="toggle-switch" id="toggle-tts" onclick="toggleAtivar(this)"></div>
+  </div>
+  
+  <!-- BLOCO 7: Escolha de Cor -->
+  <p class="pergunta" style="margin-top:24px;">Qual cor você quer no seu app?</p>
+  <div class="cores-grid">
+    <div class="cor-opcao cor-azul escolhida" data-cor="azul" onclick="escolherCor(this)"></div>
+    <div class="cor-opcao cor-verde" data-cor="verde" onclick="escolherCor(this)"></div>
+    <div class="cor-opcao cor-vermelho" data-cor="vermelho" onclick="escolherCor(this)"></div>
+    <div class="cor-opcao cor-roxo" data-cor="roxo" onclick="escolherCor(this)"></div>
+  </div>
+  
   <button class="botao-continuar" onclick="iniciarOficina()">✨ Criar meu app</button>
 </div>
 
+<!-- BLOCO 8: Sucesso -->
 <div class="bloco oculto" id="bloco5">
-  <p class="pergunta">✅ Pedido enviado com sucesso!</p>
+  <p class="pergunta">📬 Pedido enviado com sucesso!</p>
   <p id="mensagem-final"></p>
   <div class="aviso" style="margin-top:16px;">
     Toque no botão abaixo pra enviar seu pedido. A mensagem já vai escrita pra você.
   </div>
 </div>
 
+<!-- OFICINA -->
 <div class="oficina oculto" id="oficina">
   <div class="oficina-card">
     <div class="oficina-titulo">🛠️ Preparando seu app com cuidado...</div>
@@ -129,9 +355,12 @@
 
 <script>
   const NUMERO_PLATAFORMA = "5517992644042"; // SEU NÚMERO AQUI
+  
+  let modeloEscolhido = '';
+  let corEscolhida = 'azul';
 
   function esconderTodos() {
-    ['bloco1','msg-video','msg-curioso','bloco2','bloco3','bloco4','bloco5','oficina']
+    ['bloco1','msg-video','msg-curioso','bloco-modelos','bloco2','bloco3','bloco4','bloco5','oficina']
       .forEach(id => document.getElementById(id).classList.add('oculto'));
   }
 
@@ -139,26 +368,65 @@
     btn.addEventListener('click', () => {
       const destino = btn.dataset.destino;
       esconderTodos();
-      if (destino === 'criar') document.getElementById('bloco2').classList.remove('oculto');
+      if (destino === 'criar') document.getElementById('bloco-modelos').classList.remove('oculto');
       if (destino === 'video') document.getElementById('msg-video').classList.remove('oculto');
       if (destino === 'curioso') document.getElementById('msg-curioso').classList.remove('oculto');
     });
   });
 
   function voltar() { esconderTodos(); document.getElementById('bloco1').classList.remove('oculto'); }
-  function irParaPergunta1() { esconderTodos(); document.getElementById('bloco2').classList.remove('oculto'); }
-  function irParaPergunta2() {
-    if (!document.getElementById('resposta1').value.trim()) { alert('Me conta rapidinho o que você busca.'); return; }
-    esconderTodos(); document.getElementById('bloco3').classList.remove('oculto');
-  }
-  function mostrarResumo() {
-    if (!document.getElementById('resposta2').value.trim()) { alert('Pode ser uma frase curta.'); return; }
-    const r1 = document.getElementById('resposta1').value;
-    const r2 = document.getElementById('resposta2').value;
-    document.getElementById('resumo-texto').innerHTML = 'Você busca: <strong>' + r1 + '</strong><br>E se fosse só seu, seria: <strong>' + r2 + '</strong>';
-    esconderTodos(); document.getElementById('bloco4').classList.remove('oculto');
+  function irParaModelos() { esconderTodos(); document.getElementById('bloco-modelos').classList.remove('oculto'); }
+
+  document.querySelectorAll('.modelo-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.modelo-btn').forEach(b => b.classList.remove('escolhido'));
+      btn.classList.add('escolhido');
+      modeloEscolhido = btn.dataset.modelo;
+      setTimeout(() => {
+        esconderTodos();
+        document.getElementById('bloco2').classList.remove('oculto');
+      }, 300);
+    });
+  });
+
+  function escolherModelo(modelo) {
+    modeloEscolhido = modelo;
+    esconderTodos();
+    document.getElementById('bloco2').classList.remove('oculto');
   }
 
+  function irParaPergunta2() {
+    if (!document.getElementById('resposta1').value.trim()) {
+      alert('Me conta rapidinho o que você busca.');
+      return;
+    }
+    esconderTodos();
+    document.getElementById('bloco3').classList.remove('oculto');
+  }
+
+  function mostrarResumo() {
+    if (!document.getElementById('resposta2').value.trim()) {
+      alert('Pode ser uma frase curta.');
+      return;
+    }
+    const r1 = document.getElementById('resposta1').value;
+    const r2 = document.getElementById('resposta2').value;
+    const modeloTexto = {
+      'mecanico': 'Mecânico/Oficina',
+      'barbearia': 'Barbearia/Salão',
+      'confeitaria': 'Confeitaria/Bolos',
+      'entregas': 'Entregas/Motoboy',
+      'outro': 'Outro tipo'
+    };
+    document.getElementById('resumo-texto').innerHTML = 
+      'Tipo de trabalho: <strong>' + (modeloTexto[modeloEscolhido] || modeloEscolhido) + '</strong><br>' +
+      'Você busca: <strong>' + r1 + '</strong><br>' +
+      'E se fosse só seu, seria: <strong>' + r2 + '</strong>';
+    esconderTodos();
+    document.getElementById('bloco4').classList.remove('oculto');
+  }
+
+  // Máscaras
   document.getElementById('ddd').addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g,'').slice(0,2));
   document.getElementById('numero').addEventListener('input', e => {
     let v = e.target.value.replace(/\D/g,'').slice(0,9);
@@ -166,10 +434,25 @@
     e.target.value = v;
   });
 
+  function toggleAtivar(el) { el.classList.toggle('ativo'); }
+
+  function escolherCor(el) {
+    document.querySelectorAll('.cor-opcao').forEach(c => c.classList.remove('escolhida'));
+    el.classList.add('escolhida');
+    corEscolhida = el.dataset.cor;
+  }
+
   function montarZap() { return '55' + document.getElementById('ddd').value + document.getElementById('numero').value.replace(/\D/g,''); }
   function zapValido() { return document.getElementById('ddd').value.length === 2 && document.getElementById('numero').value.replace(/\D/g,'').length === 9; }
 
-  // TEMPO REDUZIDO: 22s por etapa (Total ~1.5 min)
+  function getAcessibilidade() {
+    const acess = [];
+    if (document.getElementById('toggle-letras').classList.contains('ativo')) acess.push('Letras grandes');
+    if (document.getElementById('toggle-contraste').classList.contains('ativo')) acess.push('Alto contraste');
+    if (document.getElementById('toggle-tts').classList.contains('ativo')) acess.push('TTS (leitura em voz alta)');
+    return acess.length > 0 ? acess.join(', ') : 'Nenhuma';
+  }
+
   const etapas = [
     { emojis:['📖','✍️'], classes:['pular','lento'], texto:"Organizando suas ideias e necessidades...", duracao:22000 },
     { emojis:['⚙️','🔧'], classes:['lento','lento'], texto:"Preparando o pedido personalizado para a IA...", duracao:22000 },
@@ -181,7 +464,10 @@
     const nome = document.getElementById('nome').value.trim();
     if (!nome) { alert('Preciso do seu nome.'); return; }
     if (!zapValido()) { alert('Confira o WhatsApp.'); return; }
-    esconderTodos(); document.getElementById('oficina').classList.remove('oculto');
+    
+    esconderTodos();
+    document.getElementById('oficina').classList.remove('oculto');
+    
     let etapaAtual = 0;
     const tempoTotal = etapas.reduce((s,e)=>s+e.duracao,0);
     let tempoDecorrido = 0;
@@ -211,10 +497,38 @@
     const zap = montarZap();
     const r1 = document.getElementById('resposta1').value;
     const r2 = document.getElementById('resposta2').value;
-    const msg = "Oi, Laços Social! Meu nome é " + nome + ".\nEu busco: " + r1 + ".\nE se fosse só meu, seria: " + r2 + ".\nQuero criar meu app. (WhatsApp: +" + zap + ")";
+    const acess = getAcessibilidade();
+    
+    const msg = "Oi, Laços Social! Meu nome é " + nome + 
+                ".\nTipo de trabalho: " + modeloEscolhido +
+                ".\nEu busco: " + r1 + 
+                ".\nE se fosse só meu, seria: " + r2 +
+                ".\nAcessibilidade: " + acess +
+                ".\nCor preferida: " + corEscolhida +
+                ".\nQuero criar meu app. (WhatsApp: +" + zap + ")";
+    
     const link = "https://wa.me/" + NUMERO_PLATAFORMA + "?text=" + encodeURIComponent(msg);
+    
     esconderTodos();
-    document.getElementById('mensagem-final').innerHTML = 'Oi, <strong>' + nome + '</strong>! 👋<br>Seu pedido foi preparado. Toque no botão abaixo pra enviar.';
-    const bloco = document.getElementById('bloco5'); bloco.classList.remove('oculto');
+    document.getElementById('mensagem-final').innerHTML = 
+      'Oi, <strong>' + nome + '</strong>! 👋<br>' +
+      'Seu pedido foi preparado. Em até 6 horas seu app estará pronto e no ar.<br>' +
+      'Toque no botão abaixo pra enviar.';
+    
+    const bloco = document.getElementById('bloco5');
+    bloco.classList.remove('oculto');
+    
     const botao = document.createElement('a');
-    botao.href = link; botao.target =
+    botao.href = link;
+    botao.target = "_blank";
+    botao.className = "botao-continuar";
+    botao.style.textDecoration = "none";
+    botao.style.display = "block";
+    botao.style.textAlign = "center";
+    botao.innerHTML = "📲 Abrir WhatsApp com meu pedido";
+    bloco.appendChild(botao);
+  }
+</script>
+
+</body>
+</html>
