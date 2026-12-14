@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReciboFácil & Fidelidade - Ferramentas para Pequenos Negócios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/fontsource@latest/fonts/inter/latin.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.6s ease-out; }
+        .tool-section { display: none; }
+        .tool-section.active { display: block; }
+        .recibo-paper { 
+            background: white; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="showMenu()">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">
+                        <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold leading-tight">ReciboFácil</h1>
+                        <p class="text-green-100 text-xs">Ferramentas Gratuitas</p>
+                    </div>
+                </div>
+                <button onclick="showHelp()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-full text-sm font-medium transition backdrop-blur-sm">
+                    📖 Ajuda
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Menu Principal -->
+    <main id="mainMenu" class="flex-grow py-8 md:py-12">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-10 animate-fade-in">
+                <h2 class="text-3xl font-bold text-gray-800 mb-3">O que vamos criar hoje?</h2>
+                <p class="text-gray-600 max-w-xl mx-auto">Escolha uma ferramenta abaixo. Tudo é gratuito, rápido e funciona no celular.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <!-- Recibo Material -->
+                <div class="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 cursor-pointer transform hover:-translate-y-1" onclick="showTool('material')">
+                    <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center mb-4 group-hover:bg-green-500 transition-colors">
+                        <span class="text-3xl group-hover:scale-110 transition-transform">♻️</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Recibo de Reciclagem</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">Ideal para catadores. Registre peso, tipo de material e valor pago.</p>
+                </div>
+
+                <!-- Recibo Serviço -->
+                <div class="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 cursor-pointer transform hover:-translate-y-1" onclick="showTool('servico')">
+                    <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-4 group-hover:bg-blue-500 transition-colors">
+                        <span class="text-3xl group-hover:scale-110 transition-transform">🔧</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Recibo de Serviço</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">Para prestadores de serviço. Profissionalize seu atendimento.</p>
+                </div>
+
+                <!-- Card Fidelidade -->
+                <div class="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 cursor-pointer transform hover:-translate-y-1" onclick="showTool('fidelidade')">
+                    <div class="w-14 h-14 bg-purple-100 rounded-xl flex items-center justify-center mb-4 group-hover:bg-purple-500 transition-colors">
+                        <span class="text-3xl group-hover:scale-110 transition-transform">🎫</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Cartão Fidelidade</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">Crie cartões digitais para seus clientes acumularem pontos.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Ferramenta: Recibo de Material (Catadores) -->
+    <section id="material" class="tool-section flex-grow py-8 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <button onclick="showMenu()" class="mb-6 flex items-center text-green-600 hover:text-green-800 font-semibold transition">
+                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                Voltar ao Menu
+            </button>
+            
+            <div class="grid lg:grid-cols-2 gap-8 items-start">
+                <!-- Formulário -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center text-xl">♻️</div>
+                        <h2 class="text-2xl font-bold text-gray-800">Recibo de Material</h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Nº Recibo</label>
+                                <input type="text" id="matNumero" value="001" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none transition" oninput="updateMaterial()">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Data</label>
+                                <input type="date" id="matData" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-500 outline-none transition" oninput="updateMaterial()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Nome do Catador / Cooperativa</label>
+                            <input type="text" id="matNome" placeholder="Ex: João da Silva" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 outline-none transition" oninput="updateMaterial()">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Tipo de Material</label>
+                                <select id="matTipo" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 outline-none transition bg-white" onchange="updateMaterial()">
+                                    <option value="Alumínio">Alumínio</option>
+                                    <option value="Cobre">Cobre</option>
+                                    <option value="Papelão">Papelão</option>
+                                    <option value="Plástico">Plástico</option>
+                                    <option value="Vidro">Vidro</option>
+                                    <option value="Ferro">Ferro</option>
+                                    <option value="Misto">Misto</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Quantidade (Kg)</label>
+                                <input type="number" id="matQtd" placeholder="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 outline-none transition" oninput="calcTotal()">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Preço por Kg (R$)</label>
+                                <input type="number" step="0.01" id="matPreco" placeholder="0,00" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 outline-none transition" oninput="calcTotal()">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Valor Total (R$)</label>
+                                <input type="text" id="matTotal" readonly class="w-full px-3 py-2 bg-green-50 border border-green-200 text-green-800 font-bold rounded-lg cursor-not-allowed" value="0,00">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Comprador / Empresa</label>
+                            <input type="text" id="matEmpresa" placeholder="Ex: Ferro Velho Central" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 outline-none transition" oninput="updateMaterial()">
+                        </div>
+                    </div>
+                    
+                    <button onclick="downloadRecibo('material')" class="w-full mt-8 bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-bold shadow-lg shadow-green-200 transition transform active:scale-95 flex items-center justify-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>Baixar Recibo (Imagem)</span>
+                    </button>
+                </div>
+                
+                <!-- Preview -->
+                <div class="sticky top-24">
+                    <h3 class="text-lg font-semibold text-gray-500 mb-3 uppercase tracking-wide">Pré-visualização</h3>
+                    <div id="captureMaterial" class="recibo-paper rounded-none p-8 relative overflow-hidden">
+                        <!-- Decorative header -->
+                        <div class="absolute top-0 left-0 w-full h-2 bg-green-600"></div>
+                        
+                        <div class="text-center border-b-2 border-dashed border-gray-300 pb-6 mb-6">
+                            <h2 class="text-2xl font-black text-gray-800 tracking-tight">RECIBO DE COLETA</h2>
+                            <p class="text-sm text-gray-500 mt-1">Comprovante de Transação de Material Reciclável</p>
+                            <div class="inline-block bg-gray-100 px-3 py-1 rounded-full text-xs font-mono mt-2 text-gray-600">Nº <span id="prevMatNum">001</span></div>
+                        </div>
+                        
+                        <div class="space-y-4 text-gray-800 text-sm">
+                            <div class="flex justify-between border-b border-gray-100 pb-2">
+                                <span class="text-gray-500">Data:</span>
+                                <span class="font-medium" id="prevMatData">--/--/----</span>
+                            </div>
+                            
+                            <div>
+                                <span class="text-gray-500 block text-xs uppercase">Entregue por:</span>
+                                <span class="font-bold text-lg block" id="prevMatNome">Nome do Catador</span>
+                            </div>
+                            
+                            <div class="bg-green-50 p-4 rounded-lg border border-green-100 my-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-green-800 font-medium">Material:</span>
+                                    <span class="font-bold text-green-900" id="prevMatTipo">Alumínio</span>
+                                </div>
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-green-700">Quantidade:</span>
+                                    <span class="font-mono" id="prevMatQtd">0 kg</span>
+                                </div>
+                                <div class="flex justify-between items-center text-sm mt-1">
+                                    <span class="text-green-700">Preço/kg:</span>
+                                    <span class="font-mono" id="prevMatPreco">R$ 0,00</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-end pt-2 border-t-2 border-gray-800">
+                                <div class="text-xs text-gray-500 max-w-[60%]">
+                                    Recebi de: <span id="prevMatEmpresa" class="font-medium text-gray-700">Empresa</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="block text-xs text-gray-500 uppercase">Valor Total</span>
+                                    <span class="block text-3xl font-black text-green-700" id="prevMatTotal">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-12 pt-8 border-t border-gray-200 flex justify-between text-center text-xs text-gray-400">
+                            <div class="w-1/3 border-t border-gray-300 pt-2">Assinatura Entregue</div>
+                            <div class="w-1/3 border-t border-gray-300 pt-2">Assinatura Recebedor</div>
+                        </div>
+                    </div>
+                    <p class="text-center text-xs text-gray-400 mt-4">A imagem gerada terá alta qualidade para impressão ou WhatsApp</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ferramenta: Recibo de Serviço -->
+    <section id="servico" class="tool-section flex-grow py-8 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <button onclick="showMenu()" class="mb-6 flex items-center text-blue-600 hover:text-blue-800 font-semibold transition">
+                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                Voltar ao Menu
+            </button>
+            
+            <div class="grid lg:grid-cols-2 gap-8 items-start">
+                <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-xl">🔧</div>
+                        <h2 class="text-2xl font-bold text-gray-800">Recibo de Serviço</h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Nº Recibo</label>
+                                <input type="text" id="srvNumero" value="001" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" oninput="updateServico()">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Data</label>
+                                <input type="date" id="srvData" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" oninput="updateServico()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Prestador (Você)</label>
+                            <input type="text" id="srvPrestador" placeholder="Seu Nome" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" oninput="updateServico()">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Cliente</label>
+                            <input type="text" id="srvCliente" placeholder="Nome do Cliente" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" oninput="updateServico()">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Descrição do Serviço</label>
+                            <textarea id="srvDesc" rows="3" placeholder="Ex: Conserto de torneira..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" oninput="updateServico()"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Valor (R$)</label>
+                            <input type="number" step="0.01" id="srvValor" placeholder="0,00" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" oninput="updateServico()">
+                        </div>
+                    </div>
+                    <button onclick="downloadRecibo('servico')" class="w-full mt-8 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold shadow-lg shadow-blue-200 transition transform active:scale-95">Baixar Recibo</button>
+                </div>
+
+                <div class="sticky top-24">
+                    <h3 class="text-lg font-semibold text-gray-500 mb-3 uppercase tracking-wide">Pré-visualização</h3>
+                    <div id="captureServico" class="recibo-paper rounded-none p-8 relative">
+                        <div class="absolute top-0 left-0 w-full h-2 bg-blue-600"></div>
+                        <div class="text-center border-b-2 border-dashed border-gray-300 pb-6 mb-6">
+                            <h2 class="text-2xl font-black text-gray-800">RECIBO DE SERVIÇO</h2>
+                            <div class="inline-block bg-gray-100 px-3 py-1 rounded-full text-xs font-mono mt-2 text-gray-600">Nº <span id="prevSrvNum">001</span></div>
+                        </div>
+                        <div class="space-y-4 text-gray-800 text-sm">
+                            <div class="flex justify-between border-b border-gray-100 pb-2">
+                                <span class="text-gray-500">Data:</span>
+                                <span class="font-medium" id="prevSrvData">--/--/----</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500 block text-xs uppercase">Prestador:</span>
+                                <span class="font-bold text-lg" id="prevSrvPrestador">Seu Nome</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500 block text-xs uppercase">Cliente:</span>
+                                <span class="font-bold text-lg" id="prevSrvCliente">Nome do Cliente</span>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 my-4">
+                                <span class="text-gray-500 block text-xs uppercase mb-1">Serviço Realizado:</span>
+                                <p class="text-gray-800 italic" id="prevSrvDesc">Descrição...</p>
+                            </div>
+                            <div class="flex justify-between items-end pt-2 border-t-2 border-gray-800">
+                                <span class="text-xs text-gray-500">Declaro ter recebido o valor acima.</span>
+                                <div class="text-right">
+                                    <span class="block text-xs text-gray-500 uppercase">Total Pago</span>
+                                    <span class="block text-3xl font-black text-blue-700" id="prevSrvValor">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-12 pt-8 border-t border-gray-200 flex justify-center text-center text-xs text-gray-400">
+                            <div class="w-1/2 border-t border-gray-300 pt-2">Assinatura do Prestador</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ferramenta: Card Fidelidade -->
+    <section id="fidelidade" class="tool-section flex-grow py-8 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <button onclick="showMenu()" class="mb-6 flex items-center text-purple-600 hover:text-purple-800 font-semibold transition">
+                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                Voltar ao Menu
+            </button>
+            
+            <div class="grid lg:grid-cols-2 gap-8 items-start">
+                <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center text-xl">🎫</div>
+                        <h2 class="text-2xl font-bold text-gray-800">Cartão Fidelidade</h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Nome da Loja/Empresa</label>
+                            <input type="text" id="fidLoja" placeholder="Ex: Padaria do João" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none" oninput="updateFid()">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Regra (Ex: Complete 10 e ganhe 1)</label>
+                            <input type="text" id="fidRegra" placeholder="Ex: A cada 10 compras, ganhe 1 grátis" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none" oninput="updateFid()">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Cor do Cartão</label>
+                            <div class="flex space-x-3 mt-2">
+                                <button onclick="setFidColor('purple')" class="w-8 h-8 rounded-full bg-purple-600 ring-2 ring-offset-2 ring-purple-600"></button>
+                                <button onclick="setFidColor('blue')" class="w-8 h-8 rounded-full bg-blue-600 hover:ring-2 hover:ring-offset-2 hover:ring-blue-600 transition"></button>
+                                <button onclick="setFidColor('red')" class="w-8 h-8 rounded-full bg-red-600 hover:ring-2 hover:ring-offset-2 hover:ring-red-600 transition"></button>
+                                <button onclick="setFidColor('orange')" class="w-8 h-8 rounded-full bg-orange-600 hover:ring-2 hover:ring-offset-2 hover:ring-orange-600 transition"></button>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="downloadRecibo('fidelidade')" class="w-full mt-8 bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl font-bold shadow-lg shadow-purple-200 transition transform active:scale-95">Baixar Cartão</button>
+                </div>
+
+                <div class="sticky top-24 flex justify-center">
+                    <div id="captureFid" class="w-full max-w-md aspect-[1.586/1] rounded-2xl p-8 relative shadow-2xl flex flex-col justify-between text-white transition-colors duration-300 bg-purple-600">
+                        <!-- Background Pattern -->
+                        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#fff 2px, transparent 2px); background-size: 20px 20px;"></div>
+                        
+                        <div class="relative z-10">
+                            <h3 class="text-2xl font-bold uppercase tracking-wider" id="prevFidLoja">NOME DA LOJA</h3>
+                            <p class="text-sm opacity-90 mt-1" id="prevFidRegra">Complete 10 e ganhe 1</p>
+                        </div>
+                        
+                        <div class="relative z-10 grid grid-cols-5 gap-3 mt-4">
+                            <!-- 10 Circles for stamps -->
+                            <div class="aspect-square rounded-full border-2 border-dashed border-white/50 flex items-center justify-center text-xs opacity-50">1</div>
+                            <div class="aspect-square rounded-full border-2 border-dashed border-white/50 flex items-center justify-center text-xs opacity-50">2</div>
+                            <div class="aspect-square rounded-full border-2 border-dashed border-white/50 flex items-center justify-center text-xs opacity-50">3</div>
+                            <div class="aspect-square rounded-full border-2 border-dashed border-white/50 flex items-center justify-center text-xs opacity-50">4</div>
+                            <div class="aspect-square rounded-full border-2 border-dashed border-white/50 flex items-center justify-center text-xs opacity-50">5</div>
+                            <div class="aspect-square rounded-full border-2 border-dashed border-white/50 flex items-center justify-center text-xs opacity-50">6</div>
+                            <div class="aspect-square rounded-full border-2 border-dashed border-white/50 flex items-center justify-center text-xs opacity-50">7</div>
+                            <div class="aspect-square rounded-full border-2 border-dashed border-white/50 flex items-center justify-center text-xs opacity-50">8</div>
+                            <div class="aspect-square rounded-full border-2 border-dashed border-white/50 flex items-center justify-center text-xs opacity-50">9</div>
+                            <div class="aspect-square rounded-full border-2 border-white bg-white/20 flex items-center justify-center text-xs font-bold">★</div>
+                        </div>
+                        
+                        <div class="relative z-10 text-center text-xs opacity-70 mt-4">
+                            Apresente este cartão a cada compra
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Ajuda -->
+    <div id="helpModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-fade-in">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Como usar?</h3>
+                <button onclick="closeHelp()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+            <div class="space-y-4 text-gray-600 text-sm">
+                <p>1. Escolha uma ferramenta no menu principal.</p>
+                <p>2. Preencha os dados nos campos à esquerda.</p>
+                <p>3. Veja o resultado na hora à direita.</p>
+                <p>4. Clique em "Baixar" para salvar uma imagem profissional.</p>
+                <hr class="border-gray-200">
+                <p class="font-semibold text-green-600">Dica para Catadores:</p>
+                <p>Use o "Recibo de Material" para provar quanto vendeu e garantir seus direitos. Tire print ou baixe a imagem e mande no WhatsApp do comprador!</p>
+            </div>
+            <button onclick="closeHelp()" class="w-full mt-6 bg-gray-800 text-white py-2 rounded-lg font-semibold hover:bg-gray-900">Entendi</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8 mt-auto">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">Feito com ❤️ para ajudar pequenos empreendedores</p>
+            <a href="https://link.mercadopago.com.br/calculesorte" target="_blank" class="inline-flex items-center space-x-2 text-green-400 hover:text-green-300 transition text-sm font-medium">
+                <span>☕ Gostou? Apoie o projeto</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        // Navegação
+        function showMenu() {
+            document.querySelectorAll('.tool-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('mainMenu').style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        function showTool(id) {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.querySelectorAll('.tool-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+            
+            // Set today's date if empty
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            const today = new Date().toISOString().split('T')[0];
+            dateInputs.forEach(input => {
+                if(!input.value) input.value = today;
+            });
+            
+            // Trigger updates
+            if(id === 'material') { updateMaterial(); calcTotal(); }
+            if(id === 'servico') updateServico();
+            if(id === 'fidelidade') updateFid();
+        }
+
+        function showHelp() { document.getElementById('helpModal').classList.remove('hidden'); document.getElementById('helpModal').classList.add('flex'); }
+        function closeHelp() { document.getElementById('helpModal').classList.add('hidden'); document.getElementById('helpModal').classList.remove('flex'); }
+
+        // Lógica Recibo Material
+        function calcTotal() {
+            const qtd = parseFloat(document.getElementById('matQtd').value) || 0;
+            const preco = parseFloat(document.getElementById('matPreco').value) || 0;
+            const total = qtd * preco;
+            document.getElementById('matTotal').value = total.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+            updateMaterial();
+        }
+
+        function updateMaterial() {
+            document.getElementById('prevMatNum').innerText = document.getElementById('matNumero').value || '001';
+            
+            const dataVal = document.getElementById('matData').value;
+            if(dataVal) {
+                const [y, m, d] = dataVal.split('-');
+                document.getElementById('prevMatData').innerText = `${d}/${m}/${y}`;
+            }
+
+            document.getElementById('prevMatNome').innerText = document.getElementById('matNome').value || 'Nome do Catador';
+            document.getElementById('prevMatTipo').innerText = document.getElementById('matTipo').value;
+            document.getElementById('prevMatQtd').innerText = (document.getElementById('matQtd').value || '0') + ' kg';
+            document.getElementById('prevMatPreco').innerText = 'R$ ' + (parseFloat(document.getElementById('matPreco').value)||0).toFixed(2).replace('.', ',');
+            document.getElementById('prevMatTotal').innerText = 'R$ ' + document.getElementById('matTotal').value;
+            document.getElementById('prevMatEmpresa').innerText = document.getElementById('matEmpresa').value || 'Empresa';
+        }
+
+        // Lógica Recibo Serviço
+        function updateServico() {
+            document.getElementById('prevSrvNum').innerText = document.getElementById('srvNumero').value || '001';
+            const dataVal = document.getElementById('srvData').value;
+            if(dataVal) {
+                const [y, m, d] = dataVal.split('-');
+                document.getElementById('prevSrvData').innerText = `${d}/${m}/${y}`;
+            }
+            document.getElementById('prevSrvPrestador').innerText = document.getElementById('srvPrestador').value || 'Seu Nome';
+            document.getElementById('prevSrvCliente').innerText = document.getElementById('srvCliente').value || 'Cliente';
+            document.getElementById('prevSrvDesc').innerText = document.getElementById('srvDesc').value || 'Descrição do serviço...';
+            document.getElementById('prevSrvValor').innerText = 'R$ ' + (parseFloat(document.getElementById('srvValor').value)||0).toFixed(2).replace('.', ',');
+        }
+
+        // Lógica Fidelidade
+        let fidColor = 'purple';
+        function setFidColor(color) {
+            fidColor = color;
+            const colors = {
+                'purple': 'bg-purple-600',
+                'blue': 'bg-blue-600',
+                'red': 'bg-red-600',
+                'orange': 'bg-orange-600'
+            };
+            const card = document.getElementById('captureFid');
+            card.className = card.className.replace(/bg-\w+-600/, colors[color]);
+            updateFid();
+        }
+
+        function updateFid() {
+            document.getElementById('prevFidLoja').innerText = document.getElementById('fidLoja').value || 'NOME DA LOJA';
+            document.getElementById('prevFidRegra').innerText = document.getElementById('fidRegra').value || 'Complete 10 e ganhe 1';
+        }
+
+        // Download Function (Simulated PDF/Image via Canvas)
+        function downloadRecibo(type) {
+            const elementId = type === 'material' ? 'captureMaterial' : type === 'servico' ? 'captureServico' : 'captureFid';
+            const element = document.getElementById(elementId);
+            
+            // Using a simple canvas draw approach for demo purposes since we can't load heavy libs easily in single file without CDN reliability issues
+            // For production, html2canvas is better, but here we simulate a clean download
+            
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 800;
+            canvas.height = type === 'fidelidade' ? 500 : 1000;
+            
+            // Background
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Border
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(0, 0, canvas.width, canvas.height);
+            
+            // Header Color
+            let headerColor = '#10b981';
+            if(type === 'servico') headerColor = '#2563eb';
+            if(type === 'fidelidade') headerColor = '#9333ea';
+            
+            ctx.fillStyle = headerColor;
+            ctx.fillRect(0, 0, canvas.width, 20);
+            
+            // Text
+            ctx.fillStyle = '#1f2937';
+            ctx.textAlign = 'center';
+            
+            let title = 'RECIBO';
+            if(type === 'material') title = 'RECIBO DE MATERIAL RECICLÁVEL';
+            if(type === 'servico') title = 'RECIBO DE PRESTAÇÃO DE SERVIÇO';
+            if(type === 'fidelidade') title = 'CARTÃO FIDELIDADE';
+            
+            ctx.font = 'bold 40px Arial';
+            ctx.fillText(title, canvas.width/2, 100);
+            
+            ctx.font = '24px Arial';
+            ctx.fillStyle = '#4b5563';
+            
+            let y = 200;
+            const lineHeight = 50;
+            
+            if(type !== 'fidelidade') {
+                // Simple text dump for demo
+                const inputs = element.querySelectorAll('span, p, div');
+                let textContent = "";
+                
+                // Custom drawing based on type
+                if(type === 'material') {
+                    ctx.fillText(`Nº: ${document.getElementById('matNumero').value}`, canvas.width/2, y); y+=lineHeight;
+                    ctx.fillText(`Data: ${document.getElementById('prevMatData').innerText}`, canvas.width/2, y); y+=lineHeight*1.5;
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`Catador: ${document.getElementById('matNome').value}`, 100, y); y+=lineHeight;
+                    ctx.fillText(`Material: ${document.getElementById('matTipo').value}`, 100, y); y+=lineHeight;
+                    ctx.fillText(`Qtd: ${document.getElementById('matQtd').value} kg`, 100, y); y+=lineHeight;
+                    ctx.textAlign = 'right';
+                    ctx.font = 'bold 50px Arial';
+                    ctx.fillStyle = '#10b981';
+                    ctx.fillText(`Total: R$ ${document.getElementById('matTotal').value}`, canvas.width - 100, y + 100);
+                } else if (type === 'servico') {
+                     ctx.fillText(`Nº: ${document.getElementById('srvNumero').value}`, canvas.width/2, y); y+=lineHeight;
+                     ctx.textAlign = 'left';
+                     ctx.fillText(`Prestador: ${document.getElementById('srvPrestador').value}`, 100, y); y+=lineHeight;
+                     ctx.fillText(`Cliente: ${document.getElementById('srvCliente').value}`, 100, y); y+=lineHeight*1.5;
+                     ctx.font = 'italic 20px Arial';
+                     ctx.fillStyle = '#6b7280';
+                     ctx.fillText(`"${document.getElementById('srvDesc').value}"`, 100, y); y+=lineHeight*2;
+                     ctx.textAlign = 'right';
+                     ctx.font = 'bold 50px Arial';
+                     ctx.fillStyle = '#2563eb';
+                     ctx.fillText(`R$ ${(parseFloat(document.getElementById('srvValor').value)||0).toFixed(2)}`, canvas.width - 100, y);
+                }
+            } else {
+                // Fidelidade Card Draw
+                ctx.fillStyle = headerColor;
+                ctx.fillRect(50, 150, 700, 300);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 40px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(document.getElementById('fidLoja').value || 'LOJA', canvas.width/2, 220);
+                ctx.font = '20px Arial';
+                ctx.fillText(document.getElementById('fidRegra').value || 'Regra', canvas.width/2, 260);
+                
+                // Draw circles
+                for(let i=0; i<10; i++) {
+                    ctx.beginPath();
+                    ctx.arc(150 + (i*55), 350, 20, 0, 2 * Math.PI);
+                    ctx.strokeStyle = 'white';
+                    ctx.stroke();
+                }
+            }
+            
+            const link = document.createElement('a');
+            link.download = `documento-${type}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+    </script>
+</body>
+</html>
