@@ -12,10 +12,9 @@
     background:#F5F5F5;
     color:#222;
     line-height:1.6;
-    padding-bottom: 120px; /* espaço para o botão não ficar atrás do rodapé */
+    padding-bottom: 120px;
   }
   
-  /* CABEÇALHO DO CLIENTE */
   header {
     background:#fff;
     padding:20px 16px;
@@ -25,104 +24,380 @@
     gap:12px;
   }
   .cliente-logo {
-    width:40px;
-    height:40px;
+    width:40px; height:40px;
     background:#E3F2FD;
     border-radius:8px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    display:flex; align-items:center; justify-content:center;
     font-size:20px;
   }
-  .cliente-nome {
-    font-size:18px;
-    font-weight:bold;
-    color:#1565C0;
-  }
+  .cliente-nome { font-size:18px; font-weight:bold; color:#1565C0; }
   
-  /* ÁREA PRINCIPAL */
-  main {
-    padding:20px 16px;
-  }
-  .estado-vazio {
-    text-align:center;
-    padding:40px 20px;
-    color:#666;
-  }
-  .estado-vazio p {
-    font-size:16px;
-    margin-top:10px;
-  }
+  main { padding:20px 16px; }
+  .estado-vazio { text-align:center; padding:40px 20px; color:#666; }
+  .estado-vazio p { font-size:16px; margin-top:10px; }
   
-  /* BOTÃO FLUTUANTE DE ADICIONAR (corrigido) */
   .fab {
-    position:fixed;
-    bottom: 72px; /* subiu para não ficar atrás do rodapé */
-    right:20px;
-    z-index: 20; /* garante que fique na frente do rodapé */
+    position:fixed; bottom:72px; right:20px;
+    z-index:20;
+    background:#1565C0; color:#fff;
+    width:60px; height:60px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:30px; font-weight:bold;
+    box-shadow:0 4px 10px rgba(0,0,0,0.2);
+    cursor:pointer; border:none;
+  }
+  
+  footer {
+    position:fixed; bottom:0; left:0; right:0;
+    height:56px;
+    display:flex; align-items:center; justify-content:center;
+    z-index:10;
+    background:#fff; border-top:1px solid #ddd;
+    padding:0 12px; text-align:center;
+    font-size:13px; color:#777;
+  }
+  footer a { color:#1565C0; text-decoration:none; font-weight:bold; }
+  
+  /* === MODAL DO FORMULÁRIO === */
+  .modal-fundo {
+    position:fixed; top:0; left:0; right:0; bottom:0;
+    background:rgba(0,0,0,0.5);
+    display:flex; align-items:center; justify-content:center;
+    z-index:100;
+    padding:16px;
+  }
+  .modal-fundo.oculto { display:none !important; }
+  
+  .modal {
+    background:#fff;
+    border-radius:12px;
+    padding:24px 20px;
+    width:100%;
+    max-width:450px;
+    max-height:90vh;
+    overflow-y:auto;
+  }
+  
+  .modal-titulo {
+    font-size:22px;
+    color:#1565C0;
+    margin-bottom:20px;
+    text-align:center;
+    font-weight:bold;
+  }
+  
+  .campo-grupo { margin-bottom:16px; }
+  .campo-label {
+    display:block;
+    font-size:15px;
+    font-weight:bold;
+    color:#333;
+    margin-bottom:6px;
+  }
+  .campo-input {
+    width:100%;
+    padding:14px;
+    font-size:16px;
+    border:2px solid #ccc;
+    border-radius:8px;
+    background:#fff;
+  }
+  .campo-input:focus {
+    border-color:#1565C0;
+    outline:none;
+  }
+  
+  /* Botão de câmera */
+  .btn-camera {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    width:100%;
+    padding:16px;
+    background:#E3F2FD;
+    border:2px dashed #1565C0;
+    border-radius:8px;
+    font-size:16px;
+    color:#1565C0;
+    font-weight:bold;
+    cursor:pointer;
+  }
+  .btn-camera:active { background:#BBDEFB; }
+  
+  /* Preview da foto */
+  .foto-preview {
+    margin-top:12px;
+    text-align:center;
+  }
+  .foto-preview img {
+    max-width:100%;
+    max-height:200px;
+    border-radius:8px;
+    border:2px solid #ddd;
+  }
+  .foto-info {
+    font-size:13px;
+    color:#666;
+    margin-top:6px;
+  }
+  
+  /* Checkbox Google Drive */
+  .gdrive-opcao {
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    background:#FFF8E1;
+    border-left:4px solid #F9A825;
+    padding:12px;
+    border-radius:6px;
+    margin-top:12px;
+  }
+  .gdrive-opcao input {
+    width:22px; height:22px;
+    margin-top:2px;
+    flex-shrink:0;
+  }
+  .gdrive-opcao label {
+    font-size:14px;
+    color:#333;
+    line-height:1.5;
+  }
+  
+  /* Botões do modal */
+  .modal-botoes {
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+  }
+  .btn {
+    flex:1;
+    padding:16px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+  }
+  .btn-cancelar {
+    background:#E0E0E0;
+    color:#333;
+  }
+  .btn-salvar {
     background:#1565C0;
     color:#fff;
-    width:60px;
-    height:60px;
-    border-radius:50%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:30px;
-    font-weight:bold;
-    box-shadow:0 4px 10px rgba(0,0,0,0.2);
-    cursor:pointer;
-    border:none;
   }
-  
-  /* RODAPÉ DO LAÇOS SOCIAL (corrigido) */
-  footer {
-    position:fixed;
-    bottom:0;
-    left:0;
-    right:0;
-    height: 56px; /* altura fixa */
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    z-index: 10; /* fica atrás do botão */
-    background:#fff;
-    border-top:1px solid #ddd;
-    padding:0 12px;
-    text-align:center;
-    font-size:13px;
-    color:#777;
-  }
-  footer a {
-    color:#1565C0;
-    text-decoration:none;
-    font-weight:bold;
+  .btn-salvar:disabled {
+    background:#aaa;
+    cursor:not-allowed;
   }
 </style>
 </head>
 <body>
 
 <header>
-  <!-- ESPAÇO PARA LOGO DO CLIENTE -->
   <div class="cliente-logo">📚</div>
   <div class="cliente-nome">Meus Gibis</div>
 </header>
 
 <main>
-  <div class="estado-vazio">
+  <div class="estado-vazio" id="estado-vazio">
     <div style="font-size:50px;">🗂️</div>
     <p>Nenhum gibi cadastrado ainda.</p>
     <p>Toque no botão <strong>+</strong> abaixo para começar sua coleção!</p>
   </div>
+  <div id="lista-gibis"></div>
 </main>
 
-<!-- BOTÃO DE ADICIONAR -->
-<button class="fab" onclick="alert('Aqui vai abrir a tela para adicionar o gibi (Título, Ano, Preço, Foto e Google Drive). Vamos construir isso no próximo passo!')">+</button>
+<button class="fab" onclick="abrirModal()">+</button>
 
-<!-- RODAPÉ COM LINK PARA O LAÇOS -->
 <footer>
   Criado com carinho por <a href="https://lacosup.pages.dev" target="_blank">Laços Social</a>
 </footer>
+
+<!-- MODAL DE CADASTRO -->
+<div class="modal-fundo oculto" id="modal">
+  <div class="modal">
+    <div class="modal-titulo">Novo Gibi</div>
+    
+    <div class="campo-grupo">
+      <label class="campo-label" for="titulo">Título</label>
+      <input type="text" class="campo-input" id="titulo" placeholder="Ex: Homem-Aranha #42">
+    </div>
+    
+    <div class="campo-grupo">
+      <label class="campo-label" for="edicao">Edição / Ano</label>
+      <input type="text" class="campo-input" id="edicao" placeholder="Ex: 1987 - Abril">
+    </div>
+    
+    <div class="campo-grupo">
+      <label class="campo-label" for="preco">Valor de Venda (R$)</label>
+      <input type="text" class="campo-input" id="preco" placeholder="0,00" inputmode="decimal">
+    </div>
+    
+    <div class="campo-grupo">
+      <label class="campo-label">Foto da capa</label>
+      <button class="btn-camera" onclick="document.getElementById('input-foto').click()">
+        📷 Tirar foto da capa
+      </button>
+      <input type="file" id="input-foto" accept="image/*" capture="environment" style="display:none" onchange="processarFoto(event)">
+      <div class="foto-preview" id="foto-preview"></div>
+    </div>
+    
+    <div class="gdrive-opcao">
+      <input type="checkbox" id="gdrive">
+      <label for="gdrive">
+        <strong>Salvar original no Google Drive</strong><br>
+        Seus dados ficam no seu celular. Esta opção guarda uma cópia da foto original na sua nuvem do Google (opcional).
+      </label>
+    </div>
+    
+    <div class="modal-botoes">
+      <button class="btn btn-cancelar" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-salvar" id="btn-salvar" onclick="salvarGibi()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let fotoComprimida = null;
+  let fotoOriginal = null;
+  
+  function abrirModal() {
+    document.getElementById('modal').classList.remove('oculto');
+    document.getElementById('titulo').focus();
+  }
+  
+  function fecharModal() {
+    document.getElementById('modal').classList.add('oculto');
+    // Limpa os campos
+    document.getElementById('titulo').value = '';
+    document.getElementById('edicao').value = '';
+    document.getElementById('preco').value = '';
+    document.getElementById('input-foto').value = '';
+    document.getElementById('foto-preview').innerHTML = '';
+    document.getElementById('gdrive').checked = false;
+    fotoComprimida = null;
+    fotoOriginal = null;
+  }
+  
+  // Máscara de preço
+  document.getElementById('preco').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g, '');
+    if (v.length === 0) { e.target.value = ''; return; }
+    v = (parseInt(v) / 100).toFixed(2);
+    v = v.replace('.', ',');
+    v = v.replace(/(\d)(\d{3}),/, '$1.$2,');
+    e.target.value = v;
+  });
+  
+  // Processa a foto: comprime e mostra preview
+  function processarFoto(event) {
+    const arquivo = event.target.files[0];
+    if (!arquivo) return;
+    
+    fotoOriginal = arquivo;
+    
+    const leitor = new FileReader();
+    leitor.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        // Comprime: redimensiona para max 600px de largura
+        const canvas = document.createElement('canvas');
+        const maxLargura = 600;
+        let largura = img.width;
+        let altura = img.height;
+        
+        if (largura > maxLargura) {
+          altura = (altura * maxLargura) / largura;
+          largura = maxLargura;
+        }
+        
+        canvas.width = largura;
+        canvas.height = altura;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, largura, altura);
+        
+        // Converte para JPEG com qualidade 0.7 (boa compressão)
+        fotoComprimida = canvas.toDataURL('image/jpeg', 0.7);
+        
+        // Mostra preview
+        document.getElementById('foto-preview').innerHTML = 
+          '<img src="' + fotoComprimida + '" alt="Preview da capa">' +
+          '<div class="foto-info">✅ Foto comprimida e pronta</div>';
+      };
+      img.src = e.target.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  }
+  
+  function salvarGibi() {
+    const titulo = document.getElementById('titulo').value.trim();
+    if (!titulo) {
+      alert('Coloca o título do gibi, pelo menos!');
+      return;
+    }
+    
+    // Aqui salvamos localmente (no celular do usuário)
+    const gibi = {
+      titulo: titulo,
+      edicao: document.getElementById('edicao').value,
+      preco: document.getElementById('preco').value,
+      foto: fotoComprimida,
+      gdrive: document.getElementById('gdrive').checked,
+      data: new Date().toLocaleDateString('pt-BR')
+    };
+    
+    // Salva no localStorage do navegador (fica no celular dele)
+    let gibis = JSON.parse(localStorage.getItem('gibis') || '[]');
+    gibis.push(gibi);
+    localStorage.setItem('gibis', JSON.stringify(gibis));
+    
+    // Se marcou Google Drive, avisa
+    if (gibi.gdrive && fotoOriginal) {
+      alert('💡 Para salvar no Google Drive:\n\n1. Abra o app do Google Drive\n2. Toque em "+" → "Upload"\n3. Escolha a foto da capa\n\n(Seu gibi já está salvo no app!)');
+    }
+    
+    fecharModal();
+    atualizarLista();
+  }
+  
+  function atualizarLista() {
+    const gibis = JSON.parse(localStorage.getItem('gibis') || '[]');
+    const lista = document.getElementById('lista-gibis');
+    const vazio = document.getElementById('estado-vazio');
+    
+    if (gibis.length === 0) {
+      vazio.classList.remove('oculto');
+      lista.innerHTML = '';
+      return;
+    }
+    
+    vazio.classList.add('oculto');
+    lista.innerHTML = gibis.map((g, i) => `
+      <div style="background:#fff; border:1px solid #ddd; border-radius:8px; padding:12px; margin-bottom:12px; display:flex; gap:12px; align-items:center;">
+        ${g.foto ? '<img src="' + g.foto + '" style="width:60px; height:60px; object-fit:cover; border-radius:6px;">' : '<div style="width:60px; height:60px; background:#E3F2FD; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:24px;">📚</div>'}
+        <div style="flex:1;">
+          <div style="font-weight:bold; color:#1565C0;">${g.titulo}</div>
+          <div style="font-size:13px; color:#666;">${g.edicao || 'Sem edição'} ${g.preco ? '• R$ ' + g.preco : ''}</div>
+        </div>
+        <button onclick="removerGibi(${i})" style="background:none; border:none; font-size:20px; cursor:pointer; color:#c62828;">🗑️</button>
+      </div>
+    `).join('');
+  }
+  
+  function removerGibi(i) {
+    if (confirm('Remover este gibi?')) {
+      let gibis = JSON.parse(localStorage.getItem('gibis') || '[]');
+      gibis.splice(i, 1);
+      localStorage.setItem('gibis', JSON.stringify(gibis));
+      atualizarLista();
+    }
+  }
+  
+  // Carrega a lista ao abrir
+  atualizarLista();
+</script>
 
 </body>
 </html>
