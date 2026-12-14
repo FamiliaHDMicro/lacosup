@@ -6,129 +6,34 @@
 <title>Laços Social - Apps feitos com cuidado</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body {
-    font-family: Arial, sans-serif;
-    background:#F5F5F5;
-    color:#222;
-    line-height:1.7;
-    padding:24px 16px;
-    max-width:600px;
-    margin:0 auto;
-  }
-  header { text-align:center; margin-bottom:28px; }
-  h1 { font-size:30px; color:#1565C0; }
+  body { font-family: Arial, sans-serif; background:#F5F5F5; color:#222; line-height:1.7; padding:24px 16px; max-width:600px; margin:0 auto; }
+  
+  /* LOGO DO LAÇOS SOCIAL */
+  header { text-align:center; margin-bottom:28px; display:flex; flex-direction:column; align-items:center; }
+  .logo-icon { width:50px; height:50px; margin-bottom:10px; }
+  h1 { font-size:28px; color:#1565C0; }
   .sub { font-size:16px; color:#555; margin-top:6px; }
-  .bloco {
-    background:#fff;
-    border:2px solid #ddd;
-    border-radius:10px;
-    padding:20px;
-    margin-bottom:16px;
-  }
+  
+  .bloco { background:#fff; border:2px solid #ddd; border-radius:10px; padding:20px; margin-bottom:16px; }
   .pergunta { font-size:20px; font-weight:bold; margin-bottom:14px; }
-  .opcao {
-    display:block;
-    width:100%;
-    text-align:left;
-    background:#fff;
-    border:2px solid #ccc;
-    border-radius:8px;
-    padding:18px;
-    margin-bottom:12px;
-    font-size:17px;
-    cursor:pointer;
-  }
+  .opcao { display:block; width:100%; text-align:left; background:#fff; border:2px solid #ccc; border-radius:8px; padding:18px; margin-bottom:12px; font-size:17px; cursor:pointer; }
   .opcao:hover { border-color:#1565C0; background:#E3F2FD; }
-  .campo {
-    width:100%;
-    padding:14px;
-    font-size:16px;
-    border:2px solid #ccc;
-    border-radius:8px;
-    margin-top:8px;
-  }
-  .botao-continuar {
-    display:block;
-    width:100%;
-    background:#1565C0;
-    color:#fff;
-    border:none;
-    border-radius:8px;
-    padding:18px;
-    font-size:18px;
-    font-weight:bold;
-    cursor:pointer;
-    margin-top:16px;
-  }
-  /* CORREÇÃO 1: o !important destrava a tela (oficina fica escondida até o clique) */
+  .campo { width:100%; padding:14px; font-size:16px; border:2px solid #ccc; border-radius:8px; margin-top:8px; }
+  .botao-continuar { display:block; width:100%; background:#1565C0; color:#fff; border:none; border-radius:8px; padding:18px; font-size:18px; font-weight:bold; cursor:pointer; margin-top:16px; }
   .oculto { display:none !important; }
-  .aviso {
-    background:#FFF8E1;
-    border-left:4px solid #F9A825;
-    padding:14px;
-    border-radius:6px;
-    font-size:15px;
-    margin-top:16px;
-  }
+  .aviso { background:#FFF8E1; border-left:4px solid #F9A825; padding:14px; border-radius:6px; font-size:15px; margin-top:16px; }
   footer { text-align:center; color:#777; font-size:14px; margin-top:24px; }
 
-  /* CORREÇÃO 2: linha do zap com 55 fixo */
-  .linha-zap {
-    display:flex;
-    align-items:center;
-    gap:8px;
-    margin-top:8px;
-  }
-  .prefixo-55 {
-    background:#eee;
-    color:#666;
-    border:2px solid #ccc;
-    border-radius:8px;
-    padding:14px 12px;
-    font-size:16px;
-    font-weight:bold;
-    white-space:nowrap;
-  }
+  .linha-zap { display:flex; align-items:center; gap:8px; margin-top:8px; }
+  .prefixo-55 { background:#eee; color:#666; border:2px solid #ccc; border-radius:8px; padding:14px 12px; font-size:16px; font-weight:bold; white-space:nowrap; }
   .campo-ddd { width:70px; text-align:center; }
   .campo-num { flex:1; }
 
-  /* === OFICINA DE CRIAÇÃO (janela mágica) === */
-  .oficina {
-    position:fixed;
-    top:0; left:0; right:0; bottom:0;
-    background:rgba(245,245,245,0.98);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    padding:24px;
-    z-index:999;
-  }
-  .oficina-card {
-    background:#fff;
-    border:2px solid #1565C0;
-    border-radius:12px;
-    padding:32px 24px;
-    max-width:500px;
-    width:100%;
-    text-align:center;
-    box-shadow:0 4px 20px rgba(0,0,0,0.1);
-  }
-  .oficina-titulo {
-    font-size:22px;
-    color:#1565C0;
-    margin-bottom:20px;
-    font-weight:bold;
-  }
-  .oficina-animacao {
-    font-size:80px;
-    margin:20px 0;
-    min-height:100px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:12px;
-  }
+  /* OFICINA */
+  .oficina { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(245,245,245,0.98); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; z-index:999; }
+  .oficina-card { background:#fff; border:2px solid #1565C0; border-radius:12px; padding:32px 24px; max-width:500px; width:100%; text-align:center; box-shadow:0 4px 20px rgba(0,0,0,0.1); }
+  .oficina-titulo { font-size:22px; color:#1565C0; margin-bottom:20px; font-weight:bold; }
+  .oficina-animacao { font-size:60px; margin:20px 0; min-height:80px; display:flex; align-items:center; justify-content:center; gap:12px; }
   .emoji-animado { display:inline-block; animation: girar 2s linear infinite; }
   .emoji-animado.lento { animation-duration: 3s; }
   .emoji-animado.pular { animation: pular 1s ease-in-out infinite; }
@@ -145,6 +50,11 @@
 <body>
 
 <header>
+  <!-- LOGO LAÇOS SOCIAL (Nó/Elo) -->
+  <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
   <h1>Laços Social</h1>
   <p class="sub">Apps feitos com cuidado para você.</p>
 </header>
@@ -160,7 +70,6 @@
   <p class="pergunta">Entendi! 😊</p>
   <p>Esta plataforma cria <strong>apps funcionais e leves</strong>, não gera vídeos ou imagens.</p>
   <p>Para vídeos, recomendamos <strong>CapCut</strong> ou <strong>Canva</strong>.</p>
-  <p>Quando quiser construir um app útil, estaremos aqui.</p>
   <button class="botao-continuar" onclick="voltar()">Voltar e criar um app útil</button>
 </div>
 
@@ -172,13 +81,13 @@
 
 <div class="bloco oculto" id="bloco2">
   <p class="pergunta">O que você busca em um app hoje?</p>
-  <input type="text" class="campo" id="resposta1" placeholder="Ex: organizar minhas contas, lembrar remédios, calcular aposentadoria...">
+  <input type="text" class="campo" id="resposta1" placeholder="Ex: organizar minhas contas, lembrar remédios...">
   <button class="botao-continuar" onclick="irParaPergunta2()">Próxima</button>
 </div>
 
 <div class="bloco oculto" id="bloco3">
   <p class="pergunta">Se fosse para criar algo APENAS seu, que ninguém mais usaria, o que seria?</p>
-  <textarea class="campo" id="resposta2" rows="4" placeholder="Pode ser simples. Ex: um lugar só meu pra anotar gastos sem julgamento..."></textarea>
+  <textarea class="campo" id="resposta2" rows="4" placeholder="Pode ser simples. Ex: um lugar só meu pra anotar gastos..."></textarea>
   <button class="botao-continuar" onclick="mostrarResumo()">Próxima</button>
 </div>
 
@@ -186,11 +95,10 @@
   <p class="pergunta">Entendi! 💙</p>
   <div class="aviso" id="resumo-texto"></div>
   <p style="margin-top:16px;">Seu app será único e feito sob medida para você.</p>
-  <p style="margin-top:10px;">Apps reais precisam de manutenção, atualizações de segurança e melhorias contínuas. Sem proteção ativa, ficam vulneráveis a pragas como <strong>Trojan-Banker</strong>, <strong>Ransomware LockBit</strong> e <strong>Spyware Pegasus</strong>, que roubam senhas, sequestram dados e espionam silenciosamente.</p>
-  <p style="margin-top:10px;">Sua assinatura garante que seu app nunca fique obsoleto, seus dados sempre estejam blindados, e você tenha <strong>suporte humano direto no WhatsApp</strong> sempre que precisar.</p>
+  <p style="margin-top:10px;">Apps reais precisam de manutenção e segurança. Sem proteção ativa, ficam vulneráveis a pragas como <strong>Trojan-Banker</strong>, <strong>Ransomware LockBit</strong> e <strong>Spyware Pegasus</strong>.</p>
+  <p style="margin-top:10px;">Sua assinatura garante que seu app nunca fique obsoleto, seus dados blindados, e suporte humano direto no WhatsApp.</p>
   <p class="pergunta" style="margin-top:24px;">Para começar, só precisamos de:</p>
   <input type="text" class="campo" id="nome" placeholder="Seu nome">
-  <!-- CORREÇÃO 2: zap com 55 fixo + máscara -->
   <div class="linha-zap">
     <span class="prefixo-55">+55</span>
     <input type="tel" class="campo campo-ddd" id="ddd" placeholder="11" maxlength="2" inputmode="numeric">
@@ -200,7 +108,7 @@
 </div>
 
 <div class="bloco oculto" id="bloco5">
-  <p class="pergunta">✅ Seu app foi criado com cuidado!</p>
+  <p class="pergunta">✅ Pedido enviado com sucesso!</p>
   <p id="mensagem-final"></p>
   <div class="aviso" style="margin-top:16px;">
     Toque no botão abaixo pra enviar seu pedido. A mensagem já vai escrita pra você.
@@ -212,9 +120,7 @@
     <div class="oficina-titulo">🛠️ Preparando seu app com cuidado...</div>
     <div class="oficina-animacao" id="animacao-container"></div>
     <div class="oficina-texto" id="oficina-texto"></div>
-    <div class="barra-progresso">
-      <div class="barra-preenchimento" id="barra"></div>
-    </div>
+    <div class="barra-progresso"><div class="barra-preenchimento" id="barra"></div></div>
     <div class="etapa-indicador" id="etapa-indicador">Etapa 1 de 4</div>
   </div>
 </div>
@@ -222,8 +128,7 @@
 <footer>Laços Social • Seus dados são seus.</footer>
 
 <script>
-  // >>> TROQUE PELO SEU NÚMERO (formato: 55 + DDD + número, só dígitos) <<<
-  const NUMERO_PLATAFORMA = "5517992644042";
+  const NUMERO_PLATAFORMA = "5517992644042"; // SEU NÚMERO AQUI
 
   function esconderTodos() {
     ['bloco1','msg-video','msg-curioso','bloco2','bloco3','bloco4','bloco5','oficina']
@@ -242,67 +147,41 @@
 
   function voltar() { esconderTodos(); document.getElementById('bloco1').classList.remove('oculto'); }
   function irParaPergunta1() { esconderTodos(); document.getElementById('bloco2').classList.remove('oculto'); }
-
   function irParaPergunta2() {
-    if (!document.getElementById('resposta1').value.trim()) {
-      alert('Me conta rapidinho o que você busca. Pode ser simples!');
-      return;
-    }
-    esconderTodos();
-    document.getElementById('bloco3').classList.remove('oculto');
+    if (!document.getElementById('resposta1').value.trim()) { alert('Me conta rapidinho o que você busca.'); return; }
+    esconderTodos(); document.getElementById('bloco3').classList.remove('oculto');
   }
-
   function mostrarResumo() {
-    if (!document.getElementById('resposta2').value.trim()) {
-      alert('Pode ser uma frase curta. O que seria só seu?');
-      return;
-    }
+    if (!document.getElementById('resposta2').value.trim()) { alert('Pode ser uma frase curta.'); return; }
     const r1 = document.getElementById('resposta1').value;
     const r2 = document.getElementById('resposta2').value;
-    document.getElementById('resumo-texto').innerHTML =
-      'Você busca: <strong>' + r1 + '</strong><br>' +
-      'E se fosse só seu, seria: <strong>' + r2 + '</strong>';
-    esconderTodos();
-    document.getElementById('bloco4').classList.remove('oculto');
+    document.getElementById('resumo-texto').innerHTML = 'Você busca: <strong>' + r1 + '</strong><br>E se fosse só seu, seria: <strong>' + r2 + '</strong>';
+    esconderTodos(); document.getElementById('bloco4').classList.remove('oculto');
   }
 
-  // CORREÇÃO 2: máscaras ao vivo (leve, sem lib)
-  document.getElementById('ddd').addEventListener('input', e => {
-    e.target.value = e.target.value.replace(/\D/g,'').slice(0,2);
-  });
+  document.getElementById('ddd').addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g,'').slice(0,2));
   document.getElementById('numero').addEventListener('input', e => {
     let v = e.target.value.replace(/\D/g,'').slice(0,9);
     if (v.length > 5) v = v.slice(0,5) + '-' + v.slice(5);
     e.target.value = v;
   });
 
-  function montarZap() {
-    const ddd = document.getElementById('ddd').value;
-    const numero = document.getElementById('numero').value.replace(/\D/g,'');
-    return '55' + ddd + numero;
-  }
+  function montarZap() { return '55' + document.getElementById('ddd').value + document.getElementById('numero').value.replace(/\D/g,''); }
+  function zapValido() { return document.getElementById('ddd').value.length === 2 && document.getElementById('numero').value.replace(/\D/g,'').length === 9; }
 
-  function zapValido() {
-    const ddd = document.getElementById('ddd').value;
-    const numero = document.getElementById('numero').value.replace(/\D/g,'');
-    return ddd.length === 2 && numero.length === 9;
-  }
-
+  // TEMPO REDUZIDO: 22s por etapa (Total ~1.5 min)
   const etapas = [
-    { emojis:['📖','✍️'], classes:['pular','lento'], texto:"Transformando sua necessidade em regras seguras e acessíveis...", duracao:40000 },
-    { emojis:['⚙️','🔧'], classes:['lento','lento'], texto:"Ativando modo offline... Ativando voz realista... Configurando câmera local...", duracao:50000 },
-    { emojis:['💻','✨'], classes:['brilhar','brilhar'], texto:"Escrevendo a lógica... Testando segurança dos dados... Verificando acessibilidade...", duracao:60000 },
-    { emojis:['📦','🔒'], classes:['pular','lento'], texto:"Compactando para ficar leve (2MB)... Verificando acessibilidade... Pronto!", duracao:30000 }
+    { emojis:['📖','✍️'], classes:['pular','lento'], texto:"Organizando suas ideias e necessidades...", duracao:22000 },
+    { emojis:['⚙️','🔧'], classes:['lento','lento'], texto:"Preparando o pedido personalizado para a IA...", duracao:22000 },
+    { emojis:['💻','✨'], classes:['brilhar','brilhar'], texto:"Deixando tudo pronto para criar seu app sob medida...", duracao:22000 },
+    { emojis:['📦','🔒'], classes:['pular','lento'], texto:"Finalizando. A IA vai receber seu pedido e criar seu app com carinho!", duracao:24000 }
   ];
 
   function iniciarOficina() {
     const nome = document.getElementById('nome').value.trim();
-    if (!nome) { alert('Preciso do seu nome pra continuar.'); return; }
-    if (!zapValido()) { alert('Confira o WhatsApp: DDD (2 números) e o número (9 números).'); return; }
-
-    esconderTodos();
-    document.getElementById('oficina').classList.remove('oculto');
-
+    if (!nome) { alert('Preciso do seu nome.'); return; }
+    if (!zapValido()) { alert('Confira o WhatsApp.'); return; }
+    esconderTodos(); document.getElementById('oficina').classList.remove('oculto');
     let etapaAtual = 0;
     const tempoTotal = etapas.reduce((s,e)=>s+e.duracao,0);
     let tempoDecorrido = 0;
@@ -332,29 +211,10 @@
     const zap = montarZap();
     const r1 = document.getElementById('resposta1').value;
     const r2 = document.getElementById('resposta2').value;
-    const msg = "Oi, Laços Social! Meu nome é " + nome +
-                ".\nEu busco: " + r1 +
-                ".\nE se fosse só meu, seria: " + r2 +
-                ".\nQuero criar meu app. (WhatsApp do usuário: +" + zap + ")";
+    const msg = "Oi, Laços Social! Meu nome é " + nome + ".\nEu busco: " + r1 + ".\nE se fosse só meu, seria: " + r2 + ".\nQuero criar meu app. (WhatsApp: +" + zap + ")";
     const link = "https://wa.me/" + NUMERO_PLATAFORMA + "?text=" + encodeURIComponent(msg);
-
     esconderTodos();
-    document.getElementById('mensagem-final').innerHTML =
-      'Oi, <strong>' + nome + '</strong>! 👋<br>' +
-      'Seu app foi preparado com todo cuidado.<br>' +
-      'Toque no botão abaixo pra enviar seu pedido.';
-    const bloco = document.getElementById('bloco5');
-    bloco.classList.remove('oculto');
+    document.getElementById('mensagem-final').innerHTML = 'Oi, <strong>' + nome + '</strong>! 👋<br>Seu pedido foi preparado. Toque no botão abaixo pra enviar.';
+    const bloco = document.getElementById('bloco5'); bloco.classList.remove('oculto');
     const botao = document.createElement('a');
-    botao.href = link; botao.target = "_blank";
-    botao.className = "botao-continuar";
-    botao.style.textDecoration = "none";
-    botao.style.display = "block";
-    botao.style.textAlign = "center";
-    botao.innerHTML = "📲 Abrir WhatsApp com meu pedido";
-    bloco.appendChild(botao);
-  }
-</script>
-
-</body>
-</html>
+    botao.href = link; botao.target =
