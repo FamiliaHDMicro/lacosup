@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Criador de Agendas - Laços Social</title>
 <style>
-  :root { --laranja:#FF6B35; --creme:#FFF8F0; --verde:#2E7D32; --vermelho:#C62828; --preto:#1A1A1A; --cinza:#666; }
+  :root { --laranja:#FF6B35; --creme:#FFF8F0; --verde:#2E7D32; --vermelho:#C62828; --amarelo:#F9A825; --preto:#1A1A1A; --cinza:#666; }
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:Arial,sans-serif; background:var(--creme); color:var(--preto); line-height:1.6; padding-bottom:40px; font-size:17px; }
   header { background:#fff; padding:20px 16px; border-bottom:3px solid var(--laranja); display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:700px; margin:0 auto; }
@@ -42,7 +42,8 @@
   .btn-zap { background:#25D366; color:#fff; }
   .taxas { background:#FFF8F0; border:2px solid var(--laranja); border-radius:10px; padding:16px; margin-top:16px; }
   .taxas h4 { margin-bottom:12px; }
-  .lista-agendas .item { background:#fff; padding:16px; border-radius:10px; margin-bottom:10px; border-left:5px solid var(--laranja); display:flex; justify-content:space-between; align-items:center; }
+  .lista-agendas .item { background:#fff; padding:16px; border-radius:10px; margin-bottom:10px; border-left:5px solid var(--laranja); display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .lista-agendas .item .acoes-item { display:flex; gap:6px; flex-shrink:0; }
   footer { text-align:center; padding:20px; color:var(--cinza); font-size:13px; }
   footer a { color:var(--laranja); text-decoration:none; font-weight:bold; }
   .tela { display:none; }
@@ -75,10 +76,9 @@
   .pix-passos { text-align:left; background:var(--creme); border-radius:8px; padding:14px; font-size:14px; margin:14px 0; }
   .pix-passos li { margin-bottom:6px; }
   .link-box { background:#fff; border:2px solid var(--verde); border-radius:12px; padding:20px; margin-top:16px; }
-  .link-url { word-break:break-all; background:var(--creme); padding:12px; border-radius:8px; font-size:14px; margin:12px 0; border:1px solid #ddd; font-weight:bold; color:var(--verde); }
-  .link-longo { font-size:11px; color:var(--cinza); background:#F5F5F5; padding:8px; border-radius:6px; margin-top:8px; word-break:break-all; }
-  .aviso-conf { background:#FFF8E1; border-left:4px solid #F9A825; padding:14px; border-radius:8px; font-size:14px; margin-top:12px; }
-  .carregando { text-align:center; padding:20px; color:var(--cinza); }
+  .link-url { word-break:break-all; background:var(--creme); padding:12px; border-radius:8px; font-size:13px; margin:12px 0; border:1px solid #ddd; color:var(--preto); }
+  .aviso-conf { background:#FFF8E1; border-left:4px solid var(--amarelo); padding:14px; border-radius:8px; font-size:14px; margin-top:12px; }
+  .dica { font-size:13px; color:var(--cinza); margin-top:8px; }
 </style>
 </head>
 <body>
@@ -98,11 +98,12 @@
     <div class="card">
       <h2>Criar uma nova agenda</h2>
       <div class="grid2">
-        <div class="campo"><label>Nome do comprador *</label><input id="c-nome" placeholder="Ex: Maria"></div>
-        <div class="campo"><label>Nome da loja <small>(opcional)</small></label><input id="c-loja" placeholder="Ex: Lanchinho da Maria"></div>
+        <div class="campo"><label>Nome do comprador *</label><input id="c-nome" placeholder="Ex: Paulo"></div>
+        <div class="campo"><label>Nome da loja <small>(opcional)</small></label><input id="c-loja" placeholder="Ex: Lanchinho do Paulo"></div>
       </div>
       <h3>🏷️ Logo da loja (opcional)</h3>
       <div class="campo"><input type="file" id="c-logo" accept="image/*"></div>
+      <p class="dica">A logo fica salva no seu celular pra referência. O cliente adiciona a dele na agenda depois.</p>
       <h3>O que vai nesta agenda?</h3>
       <div class="mods" id="mods"></div>
       <div class="taxas">
@@ -122,7 +123,7 @@
   <div class="tela" id="tela2">
     <div class="card">
       <h2>👀 Prévia da sua agenda</h2>
-      <p style="color:var(--cinza); margin-bottom:16px;">É assim que sua agenda vai ficar. Se aprovar, o próximo passo é o pagamento.</p>
+      <p style="color:var(--cinza); margin-bottom:16px;">É assim que vai ficar. Se aprovar, o próximo passo é o pagamento.</p>
       <div class="previa" id="previa-box"></div>
       <button class="btn btn-laranja" onclick="irParaPagamento()">✅ Aprovar e Pagar R$ 9,00</button>
       <button class="btn btn-claro" onclick="irTela(1)">↩ Voltar e Ajustar</button>
@@ -156,17 +157,16 @@
   <div class="tela" id="tela4">
     <div class="card">
       <h2>🎉 Seu link está pronto!</h2>
-      <div id="link-status" class="carregando">⏳ Gerando link curto...</div>
-      <div class="link-box" id="link-box" style="display:none;">
-        <p style="font-weight:bold;">🔗 Link CURTO da sua agenda:</p>
-        <div class="link-url" id="link-curto"></div>
-        <button class="btn btn-verde" onclick="copiarLinkCurto()">📋 Copiar Link Curto</button>
-        <button class="btn btn-zap" onclick="enviarLinkCurto()">💬 Enviar para alguém</button>
-        <p style="font-size:12px; color:var(--cinza); margin-top:10px;">Link completo (longo):</p>
-        <div class="link-longo" id="link-longo"></div>
+      <div class="link-box">
+        <p style="font-weight:bold;">🔗 Link da agenda:</p>
+        <div class="link-url" id="link-url"></div>
+        <button class="btn btn-verde" onclick="copiarLink()">📋 Copiar Link</button>
+        <button class="btn btn-claro" onclick="encurtar()">🔗 Encurtar no TinyURL (link curto)</button>
+        <button class="btn btn-zap" onclick="enviarLink()">💬 Enviar para o cliente no WhatsApp</button>
+        <p class="dica">Para link curto: toque em "Encurtar", cole a URL que aparece, clique em Shorten, copie o link curtinho e mande pro cliente.</p>
       </div>
       <div class="aviso-conf">
-        ⏳ <strong>Confirmação:</strong> assim que o Luis confirmar seu PIX, sua agenda está liberada pra sempre. Os dados ficam <strong>só no seu celular</strong>.
+        ⏳ <strong>Confirmação:</strong> assim que o Luis confirmar seu PIX, a agenda está liberada pra sempre. Os dados ficam <strong>só no seu celular</strong>.
       </div>
       <button class="btn btn-claro" onclick="novaAgenda()">➕ Criar outra agenda</button>
     </div>
@@ -253,36 +253,29 @@
     liberarLink();
   }
 
-  async function liberarLink(){
-    const linkLongo = location.origin+'/agenda.html#'+codificar(AGENDAPEND);
-    document.getElementById('link-longo').textContent = linkLongo;
+  function liberarLink(){
+    // Link SEM logo no hash -> fica leve e sai na hora
+    const config = { id:AGENDAPEND.id, nome:AGENDAPEND.nome, loja:AGENDAPEND.loja, mods:AGENDAPEND.mods, taxas:AGENDAPEND.taxas };
+    const link = location.origin + '/agenda.html#' + codificar(config);
+    document.getElementById('link-url').textContent = link;
 
-    // Tenta encurtar via tinyurl
-    let linkCurto = linkLongo;
-    let encurtou = false;
-    try {
-      const resp = await fetch('https://tinyurl.com/api-create.php?url=' + encodeURIComponent(linkLongo));
-      if(resp.ok){
-        const texto = await resp.text();
-        if(texto.startsWith('http')){ linkCurto = texto.trim(); encurtou = true; }
-      }
-    } catch(e){ console.log('Tinyurl falhou, usando link longo'); }
-
-    document.getElementById('link-curto').textContent = linkCurto;
-    document.getElementById('link-status').style.display='none';
-    document.getElementById('link-box').style.display='block';
+    // Guarda a logo no SEU celular (criador), pra referência
+    if(AGENDAPEND.logo){ localStorage.setItem('logoAg_'+AGENDAPEND.id, AGENDAPEND.logo); }
 
     let guardadas=JSON.parse(localStorage.getItem('agendasCriadas')||'[]');
-    guardadas.push({id:AGENDAPEND.id,nome:AGENDAPEND.nome,loja:AGENDAPEND.loja,link:linkCurto,linkLongo,data:new Date().toLocaleDateString('pt-BR'),encurtou});
+    guardadas.unshift({id:AGENDAPEND.id,nome:AGENDAPEND.nome,loja:AGENDAPEND.loja,link,data:new Date().toLocaleDateString('pt-BR')});
     localStorage.setItem('agendasCriadas',JSON.stringify(guardadas));
     atualizarLista();
+    irTela(4);
   }
 
-  function copiarLinkCurto(){ navigator.clipboard.writeText(document.getElementById('link-curto').textContent).then(()=>alert('✅ Link copiado!')); }
-  function enviarLinkCurto(){ const l=document.getElementById('link-curto').textContent; const n=AGENDAPEND.nome; window.open('https://wa.me/?text='+encodeURIComponent('Oi '+n+'! 👋 Sua agenda de fiados tá pronta. Toque no link pra instalar:\n\n'+l),'_blank'); }
+  function copiarLink(){ navigator.clipboard.writeText(document.getElementById('link-url').textContent).then(()=>alert('✅ Link copiado!')); }
+  function encurtar(){ const l=document.getElementById('link-url').textContent; window.open('https://tinyurl.com/app?url='+encodeURIComponent(l),'_blank'); }
+  function enviarLink(){ const l=document.getElementById('link-url').textContent; const n=AGENDAPEND.nome; window.open('https://wa.me/?text='+encodeURIComponent('Oi '+n+'! 👋 Sua agenda de fiados tá pronta. Toque no link pra instalar:\n\n'+l),'_blank'); }
   function novaAgenda(){ AGENDAPEND=null; document.getElementById('c-nome').value=''; document.getElementById('c-loja').value=''; document.getElementById('c-logo').value=''; irTela(1); }
 
-  function atualizarLista(){ const g=JSON.parse(localStorage.getItem('agendasCriadas')||'[]'); const el=document.getElementById('lista'); if(g.length===0){ el.innerHTML='<p style="color:var(--cinza); text-align:center;">Nenhuma agenda criada ainda.</p>'; return; } el.innerHTML=g.map(a=>`<div class="item"><div><strong>${a.nome}</strong><br><span style="font-size:13px;color:var(--cinza);">${a.loja||'—'} • ${a.data}${a.encurtou?' • 🔗 curto':''}</span></div><a href="${a.link}" target="_blank" style="background:var(--laranja);color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;">ABRIR</a></div>`).join(''); }
+  function atualizarLista(){ const g=JSON.parse(localStorage.getItem('agendasCriadas')||'[]'); const el=document.getElementById('lista'); if(g.length===0){ el.innerHTML='<p style="color:var(--cinza); text-align:center;">Nenhuma agenda criada ainda.</p>'; return; } el.innerHTML=g.map(a=>`<div class="item"><div><strong>${a.nome}</strong><br><span style="font-size:13px;color:var(--cinza);">${a.loja||'—'} • ${a.data}</span></div><div class="acoes-item"><a href="${a.link}" target="_blank" style="background:var(--laranja);color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px;">ABRIR</a><button onclick="copiarItem('${a.link.replace(/'/g,"\\'")}')" style="background:#fff;border:2px solid var(--verde);color:var(--verde);padding:8px 12px;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;">📋</button></div></div>`).join(''); }
+  function copiarItem(l){ navigator.clipboard.writeText(l).then(()=>alert('✅ Copiado!')); }
   atualizarLista();
 </script>
 </body>
