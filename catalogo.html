@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo de Blocos - Laços Social</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: Arial, sans-serif; background:#F5F5F5; color:#222; line-height:1.6; padding:20px 16px; }
+  
+  header { text-align:center; margin-bottom:30px; }
+  h1 { font-size:26px; color:#1565C0; margin-bottom:8px; }
+  .sub { font-size:16px; color:#666; }
+  
+  .grid-blocos {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap:20px;
+    max-width:1000px;
+    margin:0 auto;
+  }
+  
+  .bloco-card {
+    background:#fff;
+    border-radius:12px;
+    padding:20px;
+    border:1px solid #E0E0E0;
+    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+    display:flex;
+    flex-direction:column;
+  }
+  
+  .bloco-titulo { font-size:18px; font-weight:bold; color:#1565C0; margin-bottom:8px; }
+  .bloco-desc { font-size:14px; color:#666; margin-bottom:16px; flex:1; }
+  
+  .codigo-box {
+    background:#263238;
+    color:#E0E0E0;
+    padding:12px;
+    border-radius:8px;
+    font-family: monospace;
+    font-size:12px;
+    overflow-x:auto;
+    max-height:150px;
+    margin-bottom:12px;
+    white-space:pre-wrap;
+    word-wrap:break-word;
+  }
+  
+  .btn-copiar {
+    background:#1565C0;
+    color:#fff;
+    border:none;
+    padding:10px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
+    width:100%;
+  }
+  .btn-copiar:active { background:#0D47A1; }
+  .btn-copiar.copiado { background:#2E7D32; }
+  
+  footer { text-align:center; padding:30px 20px; color:#777; font-size:13px; }
+  footer a { color:#1565C0; text-decoration:none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧱 Catálogo de Blocos</h1>
+  <p class="sub">A caixa de peças do Laços Social. Copie, cole e personalize.</p>
+</header>
+
+<div class="grid-blocos" id="grid-blocos">
+  <!-- Os blocos serão gerados aqui pelo JavaScript para facilitar a cópia -->
+</div>
+
+<footer>
+  Criado com carinho por <a href="https://lacosup.pages.dev" target="_blank">Laços Social</a>
+</footer>
+
+<script>
+  // Aqui estão os blocos prontos. Adicione mais conforme formos criando!
+  const blocos = [
+    {
+      titulo: "1. Header com Upload de Logo",
+      desc: "Cabeçalho escuro com espaço para o cliente fazer upload da logo da empresa. A logo é comprimida e salva no navegador.",
+      codigo: `<header style="background:#263238; color:#fff; padding:20px 16px; text-align:center; position:relative;">
+  <div class="logo-container" onclick="document.getElementById('input-logo').click()" style="width:80px; height:80px; margin:0 auto; background:#fff; border-radius:12px; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; border:3px dashed #B0BEC5; position:relative;">
+    <img id="logo-img" style="width:100%; height:100%; object-fit:cover; display:none;" alt="Logo">
+    <div id="logo-placeholder" style="font-size:40px; color:#B0BEC5;">🔧</div>
+    <div style="position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.6); color:#fff; font-size:10px; padding:4px; text-align:center;">📷 Logo</div>
+  </div>
+  <input type="file" id="input-logo" accept="image/*" style="display:none" onchange="processarLogo(event)">
+  <h1 style="font-size:22px; margin-top:10px;">Nome da Empresa</h1>
+</header>
+
+<script>
+function processarLogo(event) {
+  const arquivo = event.target.files[0];
+  if (!arquivo) return;
+  const leitor = new FileReader();
+  leitor.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const tamanho = 200;
+      canvas.width = tamanho; canvas.height = tamanho;
+      const ctx = canvas.getContext('2d');
+      const minDim = Math.min(img.width, img.height);
+      const x = (img.width - minDim) / 2;
+      const y = (img.height - minDim) / 2;
+      ctx.drawImage(img, x, y, minDim, minDim, 0, 0, tamanho, tamanho);
+      const logoData = canvas.toDataURL('image/jpeg', 0.8);
+      document.getElementById('logo-img').src = logoData;
+      document.getElementById('logo-img').style.display = 'block';
+      document.getElementById('logo-placeholder').style.display = 'none';
+      localStorage.setItem('logoEmpresa', logoData);
+    };
+    img.src = e.target.result;
+  };
+  leitor.readAsDataURL(arquivo);
+}
+<\/script>`
+    },
+    {
+      titulo: "2. Cadastro de Cliente",
+      desc: "Formulário simples para salvar Nome, WhatsApp (com máscara) e um dado específico (ex: Veículo, Tipo de Corte).",
+      codigo: `<div class="campo-grupo">
+  <label>Nome *</label>
+  <input type="text" id="cad-nome" placeholder="Ex: Adalto" style="width:100%; padding:12px; border:2px solid #ddd; border-radius:8px; font-size:16px; margin-bottom:12px;">
+</div>
+<div class="campo-grupo">
+  <label>WhatsApp *</label>
+  <input type="tel" id="cad-zap" placeholder="(11) 99999-8888" maxlength="15" inputmode="numeric" style="width:100%; padding:12px; border:2px solid #ddd; border-radius:8px; font-size:16px; margin-bottom:12px;">
+</div>
+<div class="campo-grupo">
+  <label>Dado Específico (ex: Veículo)</label>
+  <input type="text" id="cad-dado" placeholder="Ex: Gol 2005" style="width:100%; padding:12px; border:2px solid #ddd; border-radius:8px; font-size:16px; margin-bottom:12px;">
+</div>
+
+<script>
+document.getElementById('cad-zap').addEventListener('input', function(e) {
+  let v = e.target.value.replace(/\\D/g, '');
+  if (v.length > 11) v = v.slice(0, 11);
+  if (v.length > 7) v = '(' + v.slice(0,2) + ') ' + v.slice(2,7) + '-' + v.slice(7);
+  else if (v.length > 2) v = '(' + v.slice(0,2) + ') ' + v.slice(2);
+  e.target.value = v;
+});
+<\/script>`
+    },
+    {
+      titulo: "3. Comprovante via WhatsApp",
+      desc: "Gera uma mensagem formatada com valores, garantias e envia direto para o zap do cliente.",
+      codigo: `function enviarComprovante(cliente, servico, valorServico, valorPecas, garServico, garPecas, zapCliente) {
+  const total = (valorServico + valorPecas).toFixed(2).replace('.', ',');
+  const servicoFmt = valorServico ? 'R$ ' + valorServico.toFixed(2).replace('.', ',') : '—';
+  const pecasFmt = valorPecas ? 'R$ ' + valorPecas.toFixed(2).replace('.', ',') : '—';
+  
+  const msg = \`Olá, \${cliente}! 👋\\nAqui é da Empresa.\\n\\n🔧 *RESUMO DO SERVIÇO*\\n━━━━━━━━━━━━━━━━━━━\\n🛠️ Serviço: \${servico}\\n\\n💰 *VALORES*\\n• Mão de obra: \${servicoFmt}\\n• Peças: \${pecasFmt}\\n• *TOTAL: R$ \${total}*\\n\\n✅ *GARANTIAS*\\n• Serviço: \${garServico || 'Não informada'}\\n• Peças: \${garPecas || 'Não informada'}\\n━━━━━━━━━━━━━━━━━━━\\nAbraço! 🛠️\`;
+
+  const numero = '55' + zapCliente.replace(/\\D/g, '');
+  window.open(\`https://wa.me/\${numero}?text=\${encodeURIComponent(msg)}\`, '_blank');
+}`
+    },
+    {
+      titulo: "4. Botão 'Estou Ocupado'",
+      desc: "Botão de emergência para o profissional avisar que está atendendo e responderá em breve.",
+      codigo: `<button onclick="avisarCliente()" style="width:100%; padding:18px; background:#2E7D32; color:#fff; border:none; border-radius:12px; font-size:18px; font-weight:bold; cursor:pointer; margin-bottom:16px;">
+  💬 Avisar "Estou Ocupado"
+</button>
+
+<script>
+function avisarCliente() {
+  const msg = "Oi! Estou atendendo agora e não posso pegar o celular. Te respondo em 15 minutos! 🛠️";
+  window.open(\`https://wa.me/?text=\${encodeURIComponent(msg)}\`, '_blank');
+}
+<\/script>`
+    },
+    {
+      titulo: "5. Resumo do Dia",
+      desc: "Card que mostra o total vendido e a quantidade de serviços no dia atual.",
+      codigo: `<div style="background:#fff; border-radius:12px; padding:20px; margin-top:20px; border-left:6px solid #F9A825;">
+  <h2 style="font-size:18px; color:#333; margin-bottom:10px;">📊 Resumo de Hoje</h2>
+  <div id="total-dia" style="font-size:28px; font-weight:bold; color:#1565C0;">R$ 0,00</div>
+  <p id="qtd-servicos" style="font-size:14px; color:#666; margin-top:4px;">0 serviços registrados</p>
+</div>
+
+<script>
+// Função para atualizar (chamar após salvar novo serviço)
+function atualizarResumo(servicosDoDia) {
+  let total = 0;
+  servicosDoDia.forEach(s => total += s.valorTotal);
+  document.getElementById('total-dia').innerText = \`R$ \${total.toFixed(2).replace('.', ',')}\`;
+  document.getElementById('qtd-servicos').innerText = \`\${servicosDoDia.length} serviço(s) hoje\`;
+}
+<\/script>`
+    }
+  ];
+
+  // Renderiza os blocos na tela
+  const grid = document.getElementById('grid-blocos');
+  blocos.forEach((bloco, index) => {
+    const card = document.createElement('div');
+    card.className = 'bloco-card';
+    card.innerHTML = `
+      <div class="bloco-titulo">${bloco.titulo}</div>
+      <div class="bloco-desc">${bloco.desc}</div>
+      <pre class="codigo-box"><code id="codigo-${index}"></code></pre>
+      <button class="btn-copiar" onclick="copiarCodigo(${index}, this)">📋 Copiar Código</button>
+    `;
+    grid.appendChild(card);
+    
+    // Coloca o código dentro do <code> de forma segura (escapando HTML)
+    document.getElementById(`codigo-${index}`).textContent = bloco.codigo;
+  });
+
+  function copiarCodigo(index, botao) {
+    const codigo = blocos[index].codigo;
+    navigator.clipboard.writeText(codigo).then(() => {
+      botao.innerText = '✅ Copiado!';
+      botao.classList.add('copiado');
+      setTimeout(() => {
+        botao.innerText = '📋 Copiar Código';
+        botao.classList.remove('copiado');
+      }, 2000);
+    }).catch(() => {
+      alert('Erro ao copiar. Tente selecionar o texto manualmente.');
+    });
+  }
+</script>
+
+</body>
+</html>
