@@ -8,13 +8,23 @@
   :root { --laranja:#FF6B35; --creme:#FFF8F0; --verde:#2E7D32; --vermelho:#C62828; --amarelo:#F9A825; --preto:#1A1A1A; --cinza:#666; }
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:Arial,sans-serif; background:var(--creme); color:var(--preto); line-height:1.6; padding-bottom:40px; font-size:17px; }
-  .topo { background:var(--preto); color:#fff; padding:18px 16px; display:flex; align-items:center; gap:14px; }
-  .topo .logo { width:54px; height:54px; background:#fff; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:26px; overflow:hidden; flex-shrink:0; cursor:pointer; }
-  .topo .logo img { width:100%; height:100%; object-fit:cover; }
-  .topo .info { flex:1; }
-  .topo .info h1 { font-size:20px; }
-  .topo .info p { font-size:14px; opacity:0.85; }
-  .wrap { max-width:680px; margin:0 auto; padding:16px; }
+
+  /* CABEÇALHO PROFISSIONAL */
+  .topo { background:var(--preto); color:#fff; padding:20px 16px 28px; border-radius:0 0 24px 24px; position:relative; }
+  .topo-voltar { display:inline-flex; align-items:center; gap:6px; color:#fff; text-decoration:none; font-size:15px; font-weight:bold; margin-bottom:16px; padding:8px 14px; border:2px solid #444; border-radius:20px; background:transparent; cursor:pointer; }
+  .topo-voltar:hover { background:#333; }
+  .topo-conteudo { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+  .topo-info { flex:1; }
+  .topo-sub { color:var(--amarelo); font-size:12px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; }
+  .topo-nome { font-size:36px; font-weight:bold; line-height:1.1; margin-bottom:10px; }
+  .topo-loja { font-size:15px; opacity:0.9; display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+  .topo-data { font-size:13px; opacity:0.7; display:flex; align-items:center; gap:6px; }
+  .topo-logo { width:90px; height:90px; background:#fff; border-radius:12px; border:3px dashed #666; display:flex; align-items:center; justify-content:center; font-size:11px; color:#999; text-align:center; padding:8px; overflow:hidden; flex-shrink:0; cursor:pointer; }
+  .topo-logo img { width:100%; height:100%; object-fit:cover; border-radius:8px; }
+  .topo-logo span { display:block; font-size:11px; line-height:1.3; }
+
+  /* CONTEÚDO */
+  .wrap { max-width:680px; margin:-16px auto 0; padding:0 16px; position:relative; z-index:2; }
   .totais { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
   .tc { border-radius:12px; padding:14px; }
   .tc.cobrar { background:#E8F5E9; } .tc.vencido { background:#FFEBEE; } .tc.hoje { background:#FFF8E1; }
@@ -54,6 +64,8 @@
   .liquido { background:#E8F5E9; border-radius:8px; padding:12px; text-align:center; font-weight:bold; color:var(--verde); margin-top:8px; display:none; }
   .erro { text-align:center; padding:40px 20px; } .erro .e { font-size:50px; }
   .btn-logo { display:block; width:100%; padding:12px; background:var(--laranja); color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:8px; }
+  footer { text-align:center; padding:20px; color:var(--cinza); font-size:13px; }
+  footer a { color:var(--laranja); text-decoration:none; font-weight:bold; }
 </style>
 </head>
 <body>
@@ -80,9 +92,9 @@
     lancs.forEach(l => { if (l.pago) return; totCobrar += l.valor; qtdPend++; if (l.venc) { const v = new Date(l.venc); v.setHours(0,0,0,0); if (v < hoje) { totVencido += l.valor; qtdVenc++; } else if (v.getTime() === hoje.getTime()) { totHoje += l.valor; qtdHoje++; } } });
 
     let totaisHTML = '';
-    if (AG.mods.totalReceber) totaisHTML += `<div class="tc cobrar"><div class="rot">Total a Cobrar</div><div class="val">R$ ${totCobrar.toFixed(2).replace('.',',')}</div><div class="sub">${qtdPend} fiado(s)</div></div>`;
-    if (AG.mods.alertaVencido) totaisHTML += `<div class="tc vencido"><div class="rot">Vencidos</div><div class="val">R$ ${totVencido.toFixed(2).replace('.',',')}</div><div class="sub">${qtdVenc} vencido(s)</div></div>`;
-    if (AG.mods.alertaVencido) totaisHTML += `<div class="tc hoje"><div class="rot">Vencem Hoje</div><div class="val">R$ ${totHoje.toFixed(2).replace('.',',')}</div><div class="sub">${qtdHoje} hoje</div></div>`;
+    if (AG.mods.totalReceber) totaisHTML += `<div class="tc cobrar"><div class="rot">Total a Receber</div><div class="val">R$ ${totCobrar.toFixed(2).replace('.',',')}</div><div class="sub">${qtdPend} fiado(s) pendente(s)</div></div>`;
+    if (AG.mods.totalPagar) totaisHTML += `<div class="tc vencido"><div class="rot">Total a Pagar</div><div class="val">R$ ${totVencido.toFixed(2).replace('.',',')}</div><div class="sub">${qtdVenc} fiado(s) vencido(s)</div></div>`;
+    if (AG.mods.sobra) { const sobra = totCobrar - totVencido; totaisHTML += `<div class="tc hoje"><div class="rot">Sobra</div><div class="val">R$ ${sobra.toFixed(2).replace('.',',')}</div><div class="sub">Receber menos pagar</div></div>`; }
 
     let lista = lancs.slice();
     if (busca) { const b=busca.toLowerCase(); lista = lista.filter(l => l.nome.toLowerCase().includes(b) || (l.nota||'').toLowerCase().includes(b)); }
@@ -95,7 +107,7 @@
     if (AG.mods.filtroPendentes) { const fs = ['pendentes','pagos']; if (AG.mods.alertaVencido) fs.push('vencidos','hoje'); filtrosHTML = '<div class="filtros">' + fs.map(f => `<button class="filtro ${filtro===f?'ativo':''}" onclick="setFiltro('${f}')">${f==='pendentes'?'Pendentes':f==='pagos'?'Pagos':f==='vencidos'?'Vencidos':'Vencem hoje'}</button>`).join('') + '</div>'; }
 
     let acoesHTML = '';
-    if (AG.mods.botaoReceber || AG.mods.botaoPagar) { acoesHTML = '<div class="acoes">'; if (AG.mods.botaoReceber) acoesHTML += '<button class="btn btn-receber" onclick="abrirLanc(\'receber\')">➕ A Receber</button>'; if (AG.mods.botaoPagar) acoesHTML += '<button class="btn btn-pagar" onclick="abrirLanc(\'pagar\')">➖ A Pagar</button>'; acoesHTML += '</div>'; }
+    if (AG.mods.botaoReceber || AG.mods.botaoPagar) { acoesHTML = '<div class="acoes">'; if (AG.mods.botaoReceber) acoesHTML += '<button class="btn btn-receber" onclick="abrirLanc(\'receber\')">É PARA RECEBER</button>'; if (AG.mods.botaoPagar) acoesHTML += '<button class="btn btn-pagar" onclick="abrirLanc(\'pagar\')">É PARA PAGAR</button>'; acoesHTML += '</div>'; }
 
     let listaHTML = lista.length === 0 ? '<div class="vazio"><span class="e">📭</span>Nenhum fiado aqui.</div>' : lista.map(l => {
       const venc = !l.pago && l.venc && new Date(l.venc) < hoje;
@@ -105,16 +117,30 @@
     }).join('');
 
     const logo = getLogo();
+    const logoHTML = logo ? `<img src="${logo}" alt="Logo">` : '<span>Logo / foto<br>da loja<br><small>Envio ainda<br>não disponível</small></span>';
+    const dataCriacao = AG.dataCriacao || new Date().toLocaleDateString('pt-BR');
+
     document.getElementById('app').innerHTML = `
-      <div class="topo"><div class="logo" onclick="document.getElementById('input-logo').click()">${logo?'<img src="'+logo+'">':'📒'}</div>
-      <div class="info"><h1>${AG.nome}</h1><p>${AG.loja||'Cobrador de Fiados'}</p></div></div>
+      <div class="topo">
+        <button class="topo-voltar" onclick="voltarCriador()">← Voltar para o Criador</button>
+        <div class="topo-conteudo">
+          <div class="topo-info">
+            <div class="topo-sub">AGENDA DE ${AG.nome.toUpperCase()}</div>
+            <div class="topo-nome">${AG.nome}</div>
+            <div class="topo-loja">🏪 ${AG.loja || 'Sem loja'}</div>
+            <div class="topo-data">📅 Criada em ${dataCriacao}</div>
+          </div>
+          <div class="topo-logo" onclick="document.getElementById('input-logo').click()">${logoHTML}</div>
+        </div>
+      </div>
       <div class="wrap">
-        ${AG.mods.campoLogo ? '<button class="btn-logo" onclick="document.getElementById(\'input-logo\').click()">🏷️ Adicionar / trocar logo da loja</button>' : ''}
-        <h2 style="margin:16px 0 4px;">Cobrador de Fiados</h2>
-        <p style="color:var(--cinza); font-size:14px; margin-bottom:14px;">Quem deve, quanto deve e o que já venceu. Marque como recebido na hora que o cliente pagar.</p>
         ${totaisHTML?'<div class="totais">'+totaisHTML+'</div>':''}
         ${acoesHTML}
-        <div class="card"><h2>Buscar por comprador ou fiado</h2><input class="busca" placeholder="Ex: Maria, parcela..." oninput="busca=this.value;render()" value="${busca}">${filtrosHTML}</div>
+        <div class="card">
+          <h2>Novo lançamento</h2>
+          <div class="campo"><label>O que é?</label><input id="busca-input" class="busca" placeholder="Ex: Parcela, conta, venda" oninput="busca=this.value;render()" value="${busca}"></div>
+          ${filtrosHTML}
+        </div>
         <h2 style="margin-bottom:10px;">Quem está devendo</h2>${listaHTML}
       </div>
       <div class="modal-bg oculto" id="modal">
@@ -123,11 +149,13 @@
         <div class="campo"><label>Valor (R$) *</label><input id="l-valor" type="number" step="0.01" oninput="calcLiquido()"></div>
         ${AG.taxas ? `<div class="campo"><label>Forma de pagamento</label><select id="l-forma" onchange="calcLiquido()"><option value="dinheiro">Dinheiro (sem taxa)</option><option value="debito">Débito (${AG.taxas.debito||0}%)</option><option value="credito">Crédito à vista (${AG.taxas.credito||0}%)</option><option value="parcelado">Crédito parcelado (${AG.taxas.parcelado||0}%)</option><option value="pix">Pix (${AG.taxas.pix||0}%)</option></select><div class="liquido" id="l-liq"></div></div>` : ''}
         <div class="campo"><label>Data de vencimento</label><input id="l-venc" type="date"></div>
-        ${AG.mods.campoNotas ? '<div class="campo"><label>Nota (opcional)</label><input id="l-nota" placeholder="Ex: 2 pães + 1 bolo"></div>' : ''}
+        ${AG.mods.campoNotas ? '<div class="campo"><label>Notas</label><input id="l-nota" placeholder="Ex: 2 pães + 1 bolo"></div>' : ''}
         <button class="btn btn-receber" style="width:100%" onclick="salvarLanc()">💾 Salvar</button>
         <button class="btn" style="width:100%; background:#eee; color:#333; margin-top:8px;" onclick="fecharLanc()">Cancelar</button>
         </div></div>`;
   }
+
+  function voltarCriador(){ window.location.href = 'criador-agendas.html'; }
 
   function setFiltro(f){ filtro=f; render(); }
   function abrirLanc(t){ tipoLanc=t; document.getElementById('mt').textContent = t==='receber'?'➕ Lançar A RECEBER':'➖ Lançar A PAGAR'; document.getElementById('modal').classList.remove('oculto'); }
@@ -138,7 +166,7 @@
   function apagar(id){ if(!confirm('Apagar?')) return; lancs=lancs.filter(x=>x.id!==id); salvar(); render(); }
   function cobrar(nome,valor,venc){ const loja=AG.loja||AG.nome; const v=venc?' que vence em '+fmt(venc):''; const msg=`Oi ${nome}! 👋 Aqui é da ${loja}.\n\nPassando pra lembrar da sua conta de R$ ${valor.toFixed(2).replace('.',',')}${v}.\n\nQuando puder, me avisa! 🙏`; window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank'); }
 
-  // Logo do cliente (salva no celular DELE)
+  // Logo do cliente
   document.getElementById('input-logo').addEventListener('change', function(e){
     const ar = e.target.files[0]; if(!ar) return;
     const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => { const cv=document.createElement('canvas'); const t=120; cv.width=t; cv.height=t; const ctx=cv.getContext('2d'); const min=Math.min(img.width,img.height); ctx.drawImage(img,(img.width-min)/2,(img.height-min)/2,min,min,0,0,t,t); localStorage.setItem('logoAg_'+AG.id, cv.toDataURL('image/jpeg',0.7)); render(); }; img.src=ev.target.result; }; r.readAsDataURL(ar);
