@@ -19,11 +19,10 @@
     color:var(--texto);
     line-height:1.5;
     padding-bottom:100px;
-    font-size:20px; /* letras grandes por padrão */
+    font-size:20px;
   }
   body.alto-contraste { --creme:#000; --texto:#fff; --azul-suave:#003; --verde-suave:#030; --vermelho-suave:#300; --cinza:#ccc; }
   body.alto-contraste .card, body.alto-contraste header { background:#111; border-color:#fff; color:#fff; }
-  body.alto-contraste .btn { border:2px solid #fff; }
 
   header { background:var(--azul); color:#fff; padding:22px 16px; text-align:center; }
   header h1 { font-size:26px; }
@@ -91,6 +90,19 @@
   .sw::after { content:''; position:absolute; top:4px; left:4px; width:24px; height:24px; background:#fff; border-radius:50%; transition:transform 0.3s; }
   .sw.on::after { transform:translateX(24px); }
 
+  /* SELETOR DE PERSONALIDADE */
+  .personalidade-box { background:#fff; border:2px solid var(--amarelo); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .personalidade-box h4 { font-size:17px; color:var(--azul); margin-bottom:12px; }
+  .personalidade-opcao { display:flex; align-items:center; gap:12px; padding:12px; border:2px solid #E0E0E0; border-radius:10px; margin-bottom:8px; cursor:pointer; transition:all 0.2s; }
+  .personalidade-opcao:hover { border-color:var(--azul); background:var(--azul-suave); }
+  .personalidade-opcao.ativa { border-color:var(--verde); background:var(--verde-suave); }
+  .personalidade-opcao .emoji { font-size:28px; }
+  .personalidade-opcao .info { flex:1; }
+  .personalidade-opcao .info strong { display:block; font-size:17px; }
+  .personalidade-opcao .info span { font-size:14px; color:var(--cinza); }
+  .personalidade-opcao .check { width:24px; height:24px; border-radius:50%; border:2px solid #ccc; display:flex; align-items:center; justify-content:center; color:var(--verde); font-weight:bold; }
+  .personalidade-opcao.ativa .check { background:var(--verde); color:#fff; border-color:var(--verde); }
+
   .lista-remedios .item { background:#fff; border:2px solid #E0E0E0; border-radius:12px; padding:16px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .lista-remedios .item strong { font-size:19px; color:var(--azul); display:block; }
   .lista-remedios .item span { font-size:15px; color:var(--cinza); }
@@ -98,7 +110,7 @@
 
   .oculto { display:none !important; }
 
-  /* TELA DE ALERTA (tela cheia) */
+  /* TELA DE ALERTA */
   .alerta-tela {
     position:fixed; inset:0; background:var(--azul); color:#fff; z-index:9999;
     display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;
@@ -109,6 +121,7 @@
   .alerta-tela .a-hora { font-size:34px; font-weight:bold; margin:16px 0; }
   .alerta-tela .a-texto { font-size:26px; margin-bottom:8px; }
   .alerta-tela .a-remedios { font-size:22px; line-height:1.8; margin:16px 0; }
+  .alerta-tela .a-frase { font-size:20px; font-style:italic; opacity:0.9; margin:12px 0; max-width:90%; }
   .alerta-tela .a-acoes { display:flex; flex-direction:column; gap:12px; width:100%; max-width:340px; }
   .alerta-tela .a-acoes button { padding:20px; border:none; border-radius:14px; font-size:22px; font-weight:bold; cursor:pointer; }
 
@@ -125,14 +138,12 @@
 
 <div class="wrap">
 
-  <!-- PLANTÃO -->
   <div class="planta inativo" id="planta-box" onclick="togglePlantao()">
     <div class="p-ico" id="p-ico">🌙</div>
     <div class="p-titulo" id="p-titulo">Ativar Modo Plantão</div>
     <div class="p-desc" id="p-desc">Mantém a tela acordada e te avisa na hora certa. Deixe o app aberto.</div>
   </div>
 
-  <!-- PRÓXIMO -->
   <div class="destaque-prox" id="prox-box">
     <div class="rot">Próxima dose</div>
     <div class="hora" id="prox-hora">—</div>
@@ -140,13 +151,11 @@
     <div class="remedios" id="prox-remedios"></div>
   </div>
 
-  <!-- HORÁRIOS DO DIA -->
   <div class="card">
     <h2>📋 Hoje</h2>
     <div id="lista-horarios"></div>
   </div>
 
-  <!-- CONFIGURAÇÕES -->
   <div class="card">
     <h2>⚙️ Ajustes</h2>
     <div class="toggle-row"><span>🔊 Voz (ler avisos)</span><div class="sw on" id="sw-voz" onclick="tog('voz')"></div></div>
@@ -154,18 +163,36 @@
     <div class="toggle-row"><span>🔔 Som suave</span><div class="sw on" id="sw-som" onclick="tog('som')"></div></div>
     <div class="toggle-row"><span>🌙 Modo Calmo (só visual)</span><div class="sw" id="sw-calmo" onclick="tog('calmo')"></div></div>
     <div class="toggle-row"><span>⬛ Alto contraste</span><div class="sw" id="sw-contraste" onclick="tog('contraste')"></div></div>
+
+    <h3 style="margin-top:20px;">🎭 Personalidade da voz</h3>
+    <div class="personalidade-box">
+      <div class="personalidade-opcao" data-mod="serio" onclick="setPersonalidade('serio')">
+        <div class="emoji">🎩</div>
+        <div class="info"><strong>Sério</strong><span>Respeitoso e direto</span></div>
+        <div class="check" id="check-serio">✓</div>
+      </div>
+      <div class="personalidade-opcao" data-mod="carinhoso" onclick="setPersonalidade('carinhoso')">
+        <div class="emoji">💛</div>
+        <div class="info"><strong>Carinhoso</strong><span>Afetuoso, tipo avó</span></div>
+        <div class="check" id="check-carinhoso">✓</div>
+      </div>
+      <div class="personalidade-opcao" data-mod="brincalhao" onclick="setPersonalidade('brincalhao')">
+        <div class="emoji">🤪</div>
+        <div class="info"><strong>Brincalhão</strong><span>Divertido e descontraído</span></div>
+        <div class="check" id="check-brincalhao">✓</div>
+      </div>
+    </div>
+
     <button class="btn btn-claro" onclick="testarAlerta()">🧪 Testar Alerta Agora</button>
     <button class="btn btn-claro" onclick="testarVoz()">🗣️ Testar Voz</button>
   </div>
 
-  <!-- MEUS REMÉDIOS -->
   <div class="card">
     <h2>💊 Meus Remédios</h2>
     <div class="lista-remedios" id="lista-remedios"></div>
     <button class="btn btn-verde" onclick="abrirFormRemedio()">➕ Adicionar Remédio</button>
   </div>
 
-  <!-- HISTÓRICO -->
   <div class="card">
     <h2>📒 Histórico</h2>
     <div id="historico"></div>
@@ -173,7 +200,6 @@
 
 </div>
 
-<!-- FORM REMÉDIO -->
 <div class="alerta-tela oculto" id="form-remedio" style="background:rgba(0,0,0,0.85); justify-content:flex-start; padding-top:40px;">
   <div class="card" style="max-width:420px; width:100%; margin:0 auto;">
     <h2 id="fr-titulo">Novo Remédio</h2>
@@ -187,11 +213,11 @@
   </div>
 </div>
 
-<!-- TELA DE ALERTA -->
 <div class="alerta-tela oculto" id="tela-alerta">
   <div class="a-ico">⏰</div>
   <div class="a-texto" id="al-texto">Hora do remédio!</div>
   <div class="a-hora" id="al-hora">--:--</div>
+  <div class="a-frase" id="al-frase"></div>
   <div class="a-remedios" id="al-remedios"></div>
   <div class="a-acoes">
     <button class="b-tomei" onclick="alertaTomei()">✅ Tomei tudo</button>
@@ -203,20 +229,57 @@
 <footer>Laços Social • Seus dados ficam só neste celular. <a href="loja.html">← Loja</a></footer>
 
 <script>
+  // ===== FRASES POR PERSONALIDADE =====
+  const FRASES = {
+    serio: [
+      "Hora do remédio.",
+      "Está na hora de tomar seu remédio.",
+      "Lembrete: hora da medicação.",
+      "Não esqueça do seu remédio.",
+      "Seu corpo precisa. Hora do remédio."
+    ],
+    carinhoso: [
+      "Meu bem, tá na hora do remédio.",
+      "Toma seu remédio com carinho.",
+      "Não esquece do remédio, seu corpo agradece.",
+      "Bora tomar o remédio, tá na hora.",
+      "Cuida de você. Hora do remédio.",
+      "Toma direitinho, que faz bem."
+    ],
+    brincalhao: [
+      "Abre a boca, tá chegando o copinho!",
+      "Hora do remédio, seu velho fidegua!",
+      "Toma remédio aí, senão a doença vem!",
+      "Bebida da saúde! Hora do copinho!",
+      "Não adianta fugir, remédio na boca!",
+      "O doutor mandou, toma aí!",
+      "Cadê o copinho? Tá na hora!",
+      "Remédio não é castigo, é carinho. Toma!",
+      "Bora, bora, remédio não espera!",
+      "Seu corpo tá pedindo, atende ele!",
+      "Não seja teimoso, toma o remédio!",
+      "Hora do 'glup glup'!"
+    ]
+  };
+
+  function fraseAleatoria(mod) {
+    const lista = FRASES[mod] || FRASES.serio;
+    return lista[Math.floor(Math.random() * lista.length)];
+  }
+
   // ===== ESTADO =====
-  let cfg = JSON.parse(localStorage.getItem('rem_cfg') || '{"nome":"","voz":true,"vib":true,"som":true,"calmo":false,"contraste":false}');
+  let cfg = JSON.parse(localStorage.getItem('rem_cfg') || '{"nome":"","voz":true,"vib":true,"som":true,"calmo":false,"contraste":false,"personalidade":"serio"}');
   let remedios = JSON.parse(localStorage.getItem('rem_remedios') || '[]');
-  let historico = JSON.parse(localStorage.getItem('rem_hist') || '{}'); // { "2026-12-14": { "06:00": {id: "tomei"|"pulei"} } }
+  let historico = JSON.parse(localStorage.getItem('rem_hist') || '{}');
   let plantao = false;
   let wakeLock = null;
-  let alertaAtivo = null; // {hora, remedios:[...]}
+  let alertaAtivo = null;
 
-  // ===== VOZ REALISTA =====
+  // ===== VOZ =====
   let melhorVoz = null;
   function carregarVozes() {
     const vozes = speechSynthesis.getVoices();
     const pt = vozes.filter(v => v.lang && v.lang.startsWith('pt'));
-    // prioriza Google / Microsoft natural
     melhorVoz = pt.find(v => /google/i.test(v.name)) || pt.find(v => /natural|online|premium/i.test(v.name)) || pt[0] || null;
   }
   speechSynthesis.onvoiceschanged = carregarVozes;
@@ -231,16 +294,20 @@
       speechSynthesis.speak(u);
     } catch(e){}
   }
-  function testarVoz(){ falar('Teste de voz. ' + (cfg.nome||'Olá') + ', esta é a voz do seu app de remédios.'); }
+  function testarVoz(){
+    const frase = fraseAleatoria(cfg.personalidade || 'serio');
+    const nome = cfg.nome ? cfg.nome + ', ' : '';
+    falar(nome + frase + ' Isto é um teste da voz no modo ' + cfg.personalidade + '.');
+  }
 
-  // ===== SOM SUAVE =====
+  // ===== SOM =====
   let audioCtx = null;
   function somSuave() {
     if (!cfg.som || cfg.calmo) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
       const agora = audioCtx.currentTime;
-      [523.25, 659.25].forEach((f, i) => { // dó, mi — gentil
+      [523.25, 659.25].forEach((f, i) => {
         const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
         o.type = 'sine'; o.frequency.value = f;
         g.gain.setValueAtTime(0, agora + i*0.25);
@@ -280,7 +347,6 @@
     document.getElementById('h-nome').textContent = cfg.nome ? 'Olá, ' + cfg.nome + '!' : 'Toque em "Meus Remédios" para configurar.';
     document.getElementById('h-relogio').textContent = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 
-    // próximo
     const hs = todosHorarios();
     const agora = new Date();
     let prox = null;
@@ -289,7 +355,7 @@
       const alvo = new Date(); alvo.setHours(hh,mm,0,0);
       if (alvo >= agora && statusHorario(h) !== 'tomado') { prox = h; break; }
     }
-    if (!prox && hs.length) prox = hs[0]; // amanhã
+    if (!prox && hs.length) prox = hs[0];
     if (prox) {
       document.getElementById('prox-hora').textContent = prox;
       const [hh,mm] = prox.split(':').map(Number);
@@ -304,7 +370,6 @@
       document.getElementById('prox-remedios').innerHTML = '';
     }
 
-    // lista de horários
     const lista = document.getElementById('lista-horarios');
     if (hs.length === 0) { lista.innerHTML = '<p style="color:var(--cinza); text-align:center;">Nenhum horário ainda. Adicione um remédio abaixo.</p>'; }
     else lista.innerHTML = hs.map(h => {
@@ -321,12 +386,10 @@
         </div></div>`;
     }).join('');
 
-    // lista de remédios
     const lr = document.getElementById('lista-remedios');
     if (remedios.length === 0) lr.innerHTML = '<p style="color:var(--cinza); text-align:center;">Nenhum remédio cadastrado.</p>';
     else lr.innerHTML = remedios.map(r => `<div class="item"><div><strong>${r.nome}</strong><span>${r.dose} • ${(r.horarios||[]).join(', ')}</span></div><button class="del" onclick="delRemedio(${r.id})">🗑️</button></div>`).join('');
 
-    // histórico
     const hist = document.getElementById('historico');
     const dias = Object.keys(historico).sort().reverse().slice(0,7);
     if (dias.length === 0) hist.innerHTML = '<p style="color:var(--cinza); text-align:center;">Sem registros ainda.</p>';
@@ -337,7 +400,6 @@
       return `<div class="item" style="display:flex; justify-content:space-between; background:#fff; border:2px solid #E0E0E0; border-radius:12px; padding:14px; margin-bottom:10px;"><strong>${d.split('-').reverse().join('/')}</strong><span>✅ ${tomou} tomados • ❌ ${pulou} pulados</span></div>`;
     }).join('');
 
-    // toggles
     document.getElementById('sw-voz').classList.toggle('on', cfg.voz);
     document.getElementById('sw-vib').classList.toggle('on', cfg.vib);
     document.getElementById('sw-som').classList.toggle('on', cfg.som);
@@ -345,7 +407,11 @@
     document.getElementById('sw-contraste').classList.toggle('on', cfg.contraste);
     document.body.classList.toggle('alto-contraste', cfg.contraste);
 
-    // planta
+    // Personalidade
+    document.querySelectorAll('.personalidade-opcao').forEach(el => {
+      el.classList.toggle('ativa', el.dataset.mod === (cfg.personalidade || 'serio'));
+    });
+
     const pbox = document.getElementById('planta-box');
     pbox.classList.toggle('inativo', !plantao);
     document.getElementById('p-ico').textContent = plantao ? '☀️' : '🌙';
@@ -355,20 +421,20 @@
 
   function salvar(){ localStorage.setItem('rem_cfg', JSON.stringify(cfg)); localStorage.setItem('rem_remedios', JSON.stringify(remedios)); localStorage.setItem('rem_hist', JSON.stringify(historico)); }
 
-  // ===== AÇÕES =====
   function marcar(h, tipo) {
     const dia = historico[hojeKey()] || (historico[hojeKey()] = {});
     dia[h] = dia[h] || {};
     remediosDoHorario(h).forEach(r => dia[h][r.id] = tipo);
     salvar(); render();
-    if (tipo==='tomei') falar('Anotado. Você tomou os remédios das ' + h + '.');
+    if (tipo==='tomei') {
+      const frase = fraseAleatoria('carinhoso'); // sempre carinhoso ao confirmar
+      falar(frase);
+    }
   }
   function adiar(h) {
-    // cria um horário temporário +10min
     const [hh,mm] = h.split(':').map(Number);
     const d = new Date(); d.setHours(hh,mm+10,0,0);
     const novo = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
-    // registra adiamento no histórico do original? mais simples: dispara alerta no novo horário via setTimeout se plantao
     if (plantao) {
       const ms = (d - new Date());
       if (ms > 0) setTimeout(()=>dispararAlerta(novo), ms);
@@ -376,7 +442,16 @@
     falar('Ok, adiando para ' + novo + '.');
   }
 
-  // ===== FORM REMÉDIO =====
+  // ===== PERSONALIDADE =====
+  function setPersonalidade(mod) {
+    cfg.personalidade = mod;
+    salvar();
+    render();
+    const nome = fraseAleatoria(mod);
+    falar('Modo ' + mod + ' ativado. ' + nome);
+  }
+
+  // ===== FORM =====
   let horariosTemp = [];
   function abrirFormRemedio(){ horariosTemp = []; renderHorariosTemp(); document.getElementById('fr-nome').value=''; document.getElementById('fr-dose').value=''; document.getElementById('form-remedio').classList.remove('oculto'); }
   function fecharFormRemedio(){ document.getElementById('form-remedio').classList.add('oculto'); }
@@ -388,14 +463,13 @@
     const dose = document.getElementById('fr-dose').value.trim() || '1';
     if(!nome){ alert('Dê um nome ao remédio!'); return; }
     if(horariosTemp.length===0){ alert('Adicione pelo menos um horário!'); return; }
-    if(!cfg.nome){ cfg.nome = prompt('Qual seu nome? (para a voz te chamar)') || 'amigo'; }
+    if(!cfg.nome){ cfg.nome = prompt('Qual seu nome? (para a voz te chamar)') || 'amigo'; salvar(); }
     remedios.push({ id: Date.now(), nome, dose, horarios:[...horariosTemp] });
     salvar(); fecharFormRemedio(); render();
     falar('Remédio ' + nome + ' cadastrado com sucesso.');
   }
   function delRemedio(id){ if(!confirm('Remover este remédio?')) return; remedios = remedios.filter(r=>r.id!==id); salvar(); render(); }
 
-  // ===== TOGGLES =====
   function tog(k){ cfg[k] = !cfg[k]; if(k==='contraste') document.body.classList.toggle('alto-contraste', cfg.contraste); salvar(); render(); }
 
   // ===== PLANTÃO =====
@@ -421,17 +495,30 @@
     document.getElementById('al-hora').textContent = h;
     document.getElementById('al-texto').textContent = (cfg.nome||'Olá') + ', hora do remédio!';
     document.getElementById('al-remedios').innerHTML = rem.map(r=>'💊 '+r.nome+' — '+r.dose).join('<br>');
+    const frase = fraseAleatoria(cfg.personalidade || 'serio');
+    document.getElementById('al-frase').textContent = '"' + frase + '"';
     document.getElementById('tela-alerta').classList.remove('oculto');
     somSuave(); vibrar();
-    falar('Hora do remédio. ' + rem.map(r=>r.nome).join(', ') + '.');
-    if (Notification.permission === 'granted' && !cfg.calmo) { try { new Notification('💊 Hora do remédio', { body: rem.map(r=>r.nome+' — '+r.dose).join('\n') }); } catch(e){} }
+    const textoVoz = (cfg.nome?cfg.nome+', ':'') + frase + ' ' + rem.map(r=>r.nome).join(', ') + '.';
+    falar(textoVoz);
+    if (Notification.permission === 'granted' && !cfg.calmo) { try { new Notification('💊 Hora do remédio', { body: frase + '\n' + rem.map(r=>r.nome+' — '+r.dose).join('\n') }); } catch(e){} }
   }
   function alertaTomei(){ if(alertaAtivo){ marcar(alertaAtivo.hora,'tomei'); } alertaFechar(); }
   function alertaAdiar(){ if(alertaAtivo){ const h=alertaAtivo.hora; alertaFechar(); adiar(h); } }
   function alertaFechar(){ document.getElementById('tela-alerta').classList.add('oculto'); alertaAtivo=null; }
-  function testarAlerta(){ const h = todosHorarios()[0] || '08:00'; document.getElementById('al-hora').textContent=h; document.getElementById('al-texto').textContent=(cfg.nome||'Olá')+', isto é um teste!'; document.getElementById('al-remedios').innerHTML='💊 Losartana — 1 comprimido'; document.getElementById('tela-alerta').classList.remove('oculto'); somSuave(); vibrar(); falar('Teste de alerta. Esta é a voz do app.'); }
+  function testarAlerta(){
+    const h = todosHorarios()[0] || '08:00';
+    document.getElementById('al-hora').textContent=h;
+    document.getElementById('al-texto').textContent=(cfg.nome||'Olá')+', isto é um teste!';
+    const frase = fraseAleatoria(cfg.personalidade || 'serio');
+    document.getElementById('al-frase').textContent = '"' + frase + '"';
+    document.getElementById('al-remedios').innerHTML='💊 Losartana — 1 comprimido';
+    document.getElementById('tela-alerta').classList.remove('oculto');
+    somSuave(); vibrar();
+    falar((cfg.nome?cfg.nome+', ':'') + frase + ' Isto é um teste do modo ' + (cfg.personalidade||'serio') + '.');
+  }
 
-  // ===== LOOP DE VERIFICAÇÃO =====
+  // ===== LOOP =====
   function checkAlertas() {
     if (!plantao) return;
     const agora = new Date();
@@ -439,14 +526,12 @@
       const [hh,mm] = h.split(':').map(Number);
       const alvo = new Date(); alvo.setHours(hh,mm,0,0);
       const diff = agora - alvo;
-      // dispara na hora (dentro de 1 min) e se não tomado
       if (diff >= 0 && diff < 60000 && statusHorario(h) !== 'tomado' && (!alertaAtivo || alertaAtivo.hora !== h)) {
         dispararAlerta(h);
       }
     });
   }
 
-  // ===== INIT =====
   render();
   setInterval(render, 30000);
   setInterval(checkAlertas, 20000);
