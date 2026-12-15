@@ -103,6 +103,18 @@
   .personalidade-opcao .check { width:24px; height:24px; border-radius:50%; border:2px solid #ccc; display:flex; align-items:center; justify-content:center; color:var(--verde); font-weight:bold; }
   .personalidade-opcao.ativa .check { background:var(--verde); color:#fff; border-color:var(--verde); }
 
+  /* SELETOR DE GÊNERO */
+  .genero-box { background:#fff; border:2px solid var(--azul); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .genero-box h4 { font-size:17px; color:var(--azul); margin-bottom:12px; }
+  .genero-opcao { display:flex; align-items:center; gap:12px; padding:12px; border:2px solid #E0E0E0; border-radius:10px; margin-bottom:8px; cursor:pointer; transition:all 0.2s; }
+  .genero-opcao:hover { border-color:var(--azul); background:var(--azul-suave); }
+  .genero-opcao.ativa { border-color:var(--verde); background:var(--verde-suave); }
+  .genero-opcao .emoji { font-size:28px; }
+  .genero-opcao .info { flex:1; }
+  .genero-opcao .info strong { display:block; font-size:17px; }
+  .genero-opcao .check { width:24px; height:24px; border-radius:50%; border:2px solid #ccc; display:flex; align-items:center; justify-content:center; color:var(--verde); font-weight:bold; }
+  .genero-opcao.ativa .check { background:var(--verde); color:#fff; border-color:var(--verde); }
+
   .lista-remedios .item { background:#fff; border:2px solid #E0E0E0; border-radius:12px; padding:16px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .lista-remedios .item strong { font-size:19px; color:var(--azul); display:block; }
   .lista-remedios .item span { font-size:15px; color:var(--cinza); }
@@ -163,6 +175,30 @@
     <div class="toggle-row"><span>🔔 Som suave</span><div class="sw on" id="sw-som" onclick="tog('som')"></div></div>
     <div class="toggle-row"><span>🌙 Modo Calmo (só visual)</span><div class="sw" id="sw-calmo" onclick="tog('calmo')"></div></div>
     <div class="toggle-row"><span>⬛ Alto contraste</span><div class="sw" id="sw-contraste" onclick="tog('contraste')"></div></div>
+
+    <h3 style="margin-top:20px;">👤 Gênero (para a voz te chamar certo)</h3>
+    <div class="genero-box">
+      <div class="genero-opcao" data-gen="masculino" onclick="setGenero('masculino')">
+        <div class="emoji">🧔</div>
+        <div class="info"><strong>Masculino</strong></div>
+        <div class="check" id="check-masculino">✓</div>
+      </div>
+      <div class="genero-opcao" data-gen="feminino" onclick="setGenero('feminino')">
+        <div class="emoji">👩</div>
+        <div class="info"><strong>Feminino</strong></div>
+        <div class="check" id="check-feminino">✓</div>
+      </div>
+      <div class="genero-opcao" data-gen="neutro" onclick="setGenero('neutro')">
+        <div class="emoji">🌈</div>
+        <div class="info"><strong>Neutro</strong></div>
+        <div class="check" id="check-neutro">✓</div>
+      </div>
+      <div class="genero-opcao" data-gen="naodizer" onclick="setGenero('naodizer')">
+        <div class="emoji">❓</div>
+        <div class="info"><strong>Prefiro não dizer</strong></div>
+        <div class="check" id="check-naodizer">✓</div>
+      </div>
+    </div>
 
     <h3 style="margin-top:20px;">🎭 Personalidade da voz</h3>
     <div class="personalidade-box">
@@ -229,46 +265,33 @@
 <footer>Laços Social • Seus dados ficam só neste celular. <a href="loja.html">← Loja</a></footer>
 
 <script>
-  // ===== FRASES POR PERSONALIDADE =====
+  // ===== FRASES POR PERSONALIDADE E GÊNERO =====
   const FRASES = {
-    serio: [
-      "Hora do remédio.",
-      "Está na hora de tomar seu remédio.",
-      "Lembrete: hora da medicação.",
-      "Não esqueça do seu remédio.",
-      "Seu corpo precisa. Hora do remédio."
-    ],
-    carinhoso: [
-      "Meu bem, tá na hora do remédio.",
-      "Toma seu remédio com carinho.",
-      "Não esquece do remédio, seu corpo agradece.",
-      "Bora tomar o remédio, tá na hora.",
-      "Cuida de você. Hora do remédio.",
-      "Toma direitinho, que faz bem."
-    ],
-    brincalhao: [
-      "Abre a boca, tá chegando o copinho!",
-      "Hora do remédio, seu velho fidegua!",
-      "Toma remédio aí, senão a doença vem!",
-      "Bebida da saúde! Hora do copinho!",
-      "Não adianta fugir, remédio na boca!",
-      "O doutor mandou, toma aí!",
-      "Cadê o copinho? Tá na hora!",
-      "Remédio não é castigo, é carinho. Toma!",
-      "Bora, bora, remédio não espera!",
-      "Seu corpo tá pedindo, atende ele!",
-      "Não seja teimoso, toma o remédio!",
-      "Hora do 'glup glup'!"
-    ]
+    serio: {
+      masculino: ["Hora do remédio, meu velho.", "Está na hora de tomar seu remédio.", "Lembrete: hora da medicação.", "Não esqueça do seu remédio.", "Seu corpo precisa. Hora do remédio."],
+      feminino: ["Hora do remédio, minha velha.", "Está na hora de tomar seu remédio.", "Lembrete: hora da medicação.", "Não esqueça do seu remédio.", "Seu corpo precisa. Hora do remédio."],
+      neutro: ["Hora do remédio.", "Está na hora de tomar seu remédio.", "Lembrete: hora da medicação.", "Não esqueça do seu remédio.", "Seu corpo precisa. Hora do remédio."]
+    },
+    carinhoso: {
+      masculino: ["Meu bem, tá na hora do remédio.", "Toma seu remédio com carinho.", "Não esquece do remédio, seu corpo agradece.", "Bora tomar o remédio, tá na hora.", "Cuida de você. Hora do remédio.", "Toma direitinho, que faz bem."],
+      feminino: ["Minha querida, tá na hora do remédio.", "Toma seu remédio com carinho.", "Não esquece do remédio, seu corpo agradece.", "Bora tomar o remédio, tá na hora.", "Cuida de você. Hora do remédio.", "Toma direitinho, que faz bem."],
+      neutro: ["Meu bem, tá na hora do remédio.", "Toma seu remédio com carinho.", "Não esquece do remédio, seu corpo agradece.", "Bora tomar o remédio, tá na hora.", "Cuida de você. Hora do remédio.", "Toma direitinho, que faz bem."]
+    },
+    brincalhao: {
+      masculino: ["Abre a boca, seu velho fidumaegua!", "Hora do remédio, seu fidumaegua!", "Toma remédio aí, seu fidumaegua, senão a doença vem!", "Bebida da saúde! Hora do copinho, fidumaegua!", "Não adianta fugir, remédio na boca, fidumaegua!", "O doutor mandou, toma aí, fidumaegua!", "Cadê o copinho? Tá na hora, fidumaegua!", "Remédio não é castigo, é carinho. Toma, fidumaegua!", "Bora, bora, remédio não espera, fidumaegua!", "Seu corpo tá pedindo, atende ele, fidumaegua!", "Não seja teimoso, toma o remédio, fidumaegua!", "Hora do 'glup glup', fidumaegua!"],
+      feminino: ["Abre a boca, sua velha fidumaegua!", "Hora do remédio, sua fidumaegua!", "Toma remédio aí, sua fidumaegua, senão a doença vem!", "Bebida da saúde! Hora do copinho, fidumaegua!", "Não adianta fugir, remédio na boca, fidumaegua!", "O doutor mandou, toma aí, fidumaegua!", "Cadê o copinho? Tá na hora, fidumaegua!", "Remédio não é castigo, é carinho. Toma, fidumaegua!", "Bora, bora, remédio não espera, fidumaegua!", "Seu corpo tá pedindo, atende ele, fidumaegua!", "Não seja teimosa, toma o remédio, fidumaegua!", "Hora do 'glup glup', fidumaegua!"],
+      neutro: ["Abre a boca, fidumaegua!", "Hora do remédio, fidumaegua!", "Toma remédio aí, fidumaegua, senão a doença vem!", "Bebida da saúde! Hora do copinho, fidumaegua!", "Não adianta fugir, remédio na boca, fidumaegua!", "O doutor mandou, toma aí, fidumaegua!", "Cadê o copinho? Tá na hora, fidumaegua!", "Remédio não é castigo, é carinho. Toma, fidumaegua!", "Bora, bora, remédio não espera, fidumaegua!", "Seu corpo tá pedindo, atende ele, fidumaegua!", "Não seja teimoso(a), toma o remédio, fidumaegua!", "Hora do 'glup glup', fidumaegua!"]
+    }
   };
 
-  function fraseAleatoria(mod) {
-    const lista = FRASES[mod] || FRASES.serio;
+  function fraseAleatoria(mod, gen) {
+    const genero = gen || 'neutro';
+    const lista = FRASES[mod]?.[genero] || FRASES.serio.neutro;
     return lista[Math.floor(Math.random() * lista.length)];
   }
 
   // ===== ESTADO =====
-  let cfg = JSON.parse(localStorage.getItem('rem_cfg') || '{"nome":"","voz":true,"vib":true,"som":true,"calmo":false,"contraste":false,"personalidade":"serio"}');
+  let cfg = JSON.parse(localStorage.getItem('rem_cfg') || '{"nome":"","voz":true,"vib":true,"som":true,"calmo":false,"contraste":false,"personalidade":"serio","genero":"neutro"}');
   let remedios = JSON.parse(localStorage.getItem('rem_remedios') || '[]');
   let historico = JSON.parse(localStorage.getItem('rem_hist') || '{}');
   let plantao = false;
@@ -295,9 +318,9 @@
     } catch(e){}
   }
   function testarVoz(){
-    const frase = fraseAleatoria(cfg.personalidade || 'serio');
+    const frase = fraseAleatoria(cfg.personalidade || 'serio', cfg.genero || 'neutro');
     const nome = cfg.nome ? cfg.nome + ', ' : '';
-    falar(nome + frase + ' Isto é um teste da voz no modo ' + cfg.personalidade + '.');
+    falar(nome + frase + ' Isto é um teste da voz no modo ' + cfg.personalidade + ' e gênero ' + cfg.genero + '.');
   }
 
   // ===== SOM =====
@@ -412,6 +435,11 @@
       el.classList.toggle('ativa', el.dataset.mod === (cfg.personalidade || 'serio'));
     });
 
+    // Gênero
+    document.querySelectorAll('.genero-opcao').forEach(el => {
+      el.classList.toggle('ativa', el.dataset.gen === (cfg.genero || 'neutro'));
+    });
+
     const pbox = document.getElementById('planta-box');
     pbox.classList.toggle('inativo', !plantao);
     document.getElementById('p-ico').textContent = plantao ? '☀️' : '🌙';
@@ -427,7 +455,7 @@
     remediosDoHorario(h).forEach(r => dia[h][r.id] = tipo);
     salvar(); render();
     if (tipo==='tomei') {
-      const frase = fraseAleatoria('carinhoso'); // sempre carinhoso ao confirmar
+      const frase = fraseAleatoria('carinhoso', cfg.genero || 'neutro');
       falar(frase);
     }
   }
@@ -442,13 +470,22 @@
     falar('Ok, adiando para ' + novo + '.');
   }
 
+  // ===== GÊNERO =====
+  function setGenero(gen) {
+    cfg.genero = gen;
+    salvar();
+    render();
+    const frase = fraseAleatoria(cfg.personalidade || 'serio', gen);
+    falar('Gênero ' + gen + ' selecionado. ' + frase);
+  }
+
   // ===== PERSONALIDADE =====
   function setPersonalidade(mod) {
     cfg.personalidade = mod;
     salvar();
     render();
-    const nome = fraseAleatoria(mod);
-    falar('Modo ' + mod + ' ativado. ' + nome);
+    const frase = fraseAleatoria(mod, cfg.genero || 'neutro');
+    falar('Modo ' + mod + ' ativado. ' + frase);
   }
 
   // ===== FORM =====
@@ -495,7 +532,7 @@
     document.getElementById('al-hora').textContent = h;
     document.getElementById('al-texto').textContent = (cfg.nome||'Olá') + ', hora do remédio!';
     document.getElementById('al-remedios').innerHTML = rem.map(r=>'💊 '+r.nome+' — '+r.dose).join('<br>');
-    const frase = fraseAleatoria(cfg.personalidade || 'serio');
+    const frase = fraseAleatoria(cfg.personalidade || 'serio', cfg.genero || 'neutro');
     document.getElementById('al-frase').textContent = '"' + frase + '"';
     document.getElementById('tela-alerta').classList.remove('oculto');
     somSuave(); vibrar();
@@ -510,12 +547,12 @@
     const h = todosHorarios()[0] || '08:00';
     document.getElementById('al-hora').textContent=h;
     document.getElementById('al-texto').textContent=(cfg.nome||'Olá')+', isto é um teste!';
-    const frase = fraseAleatoria(cfg.personalidade || 'serio');
+    const frase = fraseAleatoria(cfg.personalidade || 'serio', cfg.genero || 'neutro');
     document.getElementById('al-frase').textContent = '"' + frase + '"';
     document.getElementById('al-remedios').innerHTML='💊 Losartana — 1 comprimido';
     document.getElementById('tela-alerta').classList.remove('oculto');
     somSuave(); vibrar();
-    falar((cfg.nome?cfg.nome+', ':'') + frase + ' Isto é um teste do modo ' + (cfg.personalidade||'serio') + '.');
+    falar((cfg.nome?cfg.nome+', ':'') + frase + ' Isto é um teste do modo ' + (cfg.personalidade||'serio') + ' e gênero ' + (cfg.genero||'neutro') + '.');
   }
 
   // ===== LOOP =====
