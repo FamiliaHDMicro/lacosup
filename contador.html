@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia de Notas + Canal do Contador - Laços Social</title>
+<style>
+  :root { --azul:#1565C0; --azul-esc:#0D47A1; --creme:#F5F5F5; --verde:#2E7D32; --vermelho:#C62828; --amarelo:#F9A825; --cinza:#666; --preto:#222; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: Arial, sans-serif; background:var(--creme); color:var(--preto); line-height:1.7; padding-bottom:90px; font-size:18px; }
+  header { background:var(--azul); color:#fff; padding:24px 16px; text-align:center; }
+  header h1 { font-size:24px; }
+  header p { font-size:15px; opacity:0.9; margin-top:6px; }
+  .wrap { max-width:680px; margin:0 auto; padding:20px 16px; }
+  .card { background:#fff; border:2px solid #E0E0E0; border-radius:12px; padding:22px; margin-bottom:18px; }
+  .card h2 { font-size:21px; color:var(--azul); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+  .card h3 { font-size:17px; color:var(--preto); margin:14px 0 8px; }
+  .guia-item { background:#F8FAFF; border-left:4px solid var(--azul); padding:14px; border-radius:8px; margin-bottom:10px; }
+  .guia-item strong { color:var(--azul); }
+  .aviso { background:#FFF8E1; border-left:5px solid var(--amarelo); padding:14px; border-radius:8px; font-size:15px; margin-top:14px; }
+  .aviso strong { color:#92400E; }
+  .sigilo { background:#E8F5E9; border-left:5px solid var(--verde); padding:14px; border-radius:8px; font-size:15px; margin-bottom:18px; }
+  .sigilo strong { color:var(--verde); }
+  .campo { margin-bottom:14px; }
+  .campo label { display:block; font-weight:bold; margin-bottom:6px; font-size:16px; color:var(--preto); }
+  .campo input, .campo textarea { width:100%; padding:14px; border:2px solid #ddd; border-radius:8px; font-size:17px; font-family:inherit; }
+  .campo input:focus, .campo textarea:focus { outline:none; border-color:var(--azul); }
+  .linha2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .btn { display:block; width:100%; padding:18px; border:none; border-radius:10px; font-size:18px; font-weight:bold; cursor:pointer; margin-top:12px; text-align:center; }
+  .btn-azul { background:var(--azul); color:#fff; }
+  .btn-azul:active { background:var(--azul-esc); }
+  .btn-verde { background:var(--verde); color:#fff; }
+  .btn-claro { background:#E3F2FD; color:var(--azul); border:2px solid var(--azul); }
+  .btn-cinza { background:#E0E0E0; color:#333; }
+  .oculto { display:none !important; }
+  .contador-card { background:#F0F7FF; border:2px solid var(--azul); border-radius:12px; padding:18px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .contador-card strong { font-size:18px; color:var(--azul); display:block; }
+  .contador-card span { font-size:14px; color:var(--cinza); }
+  .preview { background:#000; border-radius:10px; padding:10px; text-align:center; margin:14px 0; }
+  .preview img { max-width:100%; max-height:300px; border-radius:6px; }
+  .historico-item { background:#fff; border:1px solid #eee; border-radius:10px; padding:12px; margin-bottom:10px; display:flex; gap:12px; align-items:center; }
+  .historico-item img { width:60px; height:60px; object-fit:cover; border-radius:8px; border:1px solid #ddd; flex-shrink:0; }
+  .historico-item .h-info { flex:1; }
+  .historico-item .h-info strong { font-size:15px; }
+  .historico-item .h-info span { font-size:13px; color:var(--cinza); display:block; }
+  .vazio { text-align:center; color:var(--cinza); padding:20px; }
+  .vazio .e { font-size:40px; display:block; margin-bottom:8px; }
+  .btn-tts { position:fixed; bottom:20px; right:20px; width:60px; height:60px; border-radius:50%; background:var(--amarelo); color:#fff; border:none; font-size:26px; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.2); z-index:100; }
+  footer { text-align:center; color:var(--cinza); font-size:13px; padding:24px 16px; }
+  footer a { color:var(--azul); text-decoration:none; font-weight:bold; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧾 Guia de Notas + Canal do Contador</h1>
+  <p>Fotografe suas notas de compra e mande pro seu contador. Sem papel fora de ordem.</p>
+</header>
+
+<div class="wrap">
+
+  <div class="sigilo">
+    🔒 <strong>Sigilo de verdade:</strong> suas notas ficam só no seu celular e vão direto pro WhatsApp do seu contador. Nada passa por servidor do Laços Social. Seus dados são seus.
+  </div>
+
+  <!-- GUIA -->
+  <div class="card">
+    <h2>📖 Guia rápido (sem juridiquês)</h2>
+    <div class="guia-item">
+      <strong>Quem é MEI geralmente NÃO precisa emitir nota fiscal</strong> para venda a consumidor final na maioria dos estados. Mas regras mudam por estado e atividade — confirme com seu contador ou na SEFAZ do seu estado.
+    </div>
+    <div class="guia-item">
+      <strong>Guarde suas notas de COMPRA</strong> (o que você paga). São elas que o contador usa pra organizar seu negócio e abater custos. Perder nota = perder dinheiro.
+    </div>
+    <div class="guia-item">
+      <strong>O que este canal faz:</strong> você fotografa a nota de compra, escreve o que foi e manda pro WhatsApp do seu contador com 1 toque. Ele recebe tudo organizado, com data e descrição. Sem ir até você, sem monte de papel.
+    </div>
+    <div class="aviso">
+      ⚠️ <strong>Isto não é orientação contábil ou fiscal.</strong> Para saber se você precisa emitir nota e como, consulte seu contador ou o portal da SEFAZ do seu estado. Cada estado tem regra diferente.
+    </div>
+  </div>
+
+  <!-- CADASTRO DO CONTADOR -->
+  <div class="card">
+    <h2>👔 Meu Contador</h2>
+    <div id="contador-exibicao" class="oculto">
+      <div class="contador-card">
+        <div>
+          <strong id="ex-nome">—</strong>
+          <span id="ex-zap">—</span>
+        </div>
+        <button class="btn-claro" style="padding:10px 14px; width:auto; margin:0; border-radius:8px; font-size:14px;" onclick="editarContador()">✏️ Trocar</button>
+      </div>
+    </div>
+    <div id="contador-form">
+      <p style="color:var(--cinza); font-size:15px; margin-bottom:12px;">Cadastre o contador uma vez. Ele fica salvo no seu celular.</p>
+      <div class="campo"><label>Nome do contador *</label><input id="c-nome" placeholder="Ex: Contador Silva"></div>
+      <div class="campo"><label>WhatsApp do contador *</label><input id="c-zap" placeholder="(17) 99999-9999" maxlength="15" inputmode="numeric"></div>
+      <div class="campo"><label>E-mail (opcional)</label><input id="c-email" type="email" placeholder="contador@exemplo.com"></div>
+      <button class="btn btn-azul" onclick="salvarContador()">💾 Salvar contador</button>
+    </div>
+  </div>
+
+  <!-- ENVIAR NOTA -->
+  <div class="card">
+    <h2>📷 Enviar nota de compra</h2>
+    <button class="btn btn-verde" onclick="document.getElementById('input-foto').click()">📷 Fotografar nota de compra</button>
+    <input type="file" id="input-foto" accept="image/*" capture="environment" style="display:none">
+
+    <div id="preview-box" class="oculto">
+      <div class="preview"><img id="preview-img" alt="Nota"></div>
+      <div class="campo"><label>O que é esta nota? (descrição)</label><input id="n-desc" placeholder="Ex: Compra de farinha 10kg"></div>
+      <div class="linha2">
+        <div class="campo"><label>Valor (R$)</label><input id="n-valor" type="number" step="0.01" placeholder="0,00"></div>
+        <div class="campo"><label>Loja / fornecedor</label><input id="n-loja" placeholder="Ex: Atacadão"></div>
+      </div>
+      <button class="btn btn-azul" onclick="enviarNota()">📲 Enviar ao contador</button>
+      <button class="btn btn-cinza" onclick="cancelarFoto()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="card">
+    <h2>📒 Notas já enviadas</h2>
+    <div id="historico"></div>
+  </div>
+
+</div>
+
+<button class="btn-tts" onclick="lerGuia()" title="Ouvir o guia">🔊</button>
+
+<footer>
+  Laços Social • Seus dados são seus.<br>
+  <a href="loja.html">← Voltar à vitrine</a>
+</footer>
+
+<script>
+  let fotoAtual = null; // File object
+  let thumbAtual = '';  // compressed dataURL
+
+  // === CONTADOR ===
+  function getContador(){ return JSON.parse(localStorage.getItem('contadorDirce') || 'null'); }
+  function salvarContador(){
+    const nome=document.getElementById('c-nome').value.trim();
+    const zap=document.getElementById('c-zap').value.replace(/\D/g,'');
+    const email=document.getElementById('c-email').value.trim();
+    if(!nome){ alert('Coloca o nome do contador!'); return; }
+    if(zap.length<10){ alert('WhatsApp inválido!'); return; }
+    localStorage.setItem('contadorDirce', JSON.stringify({nome, zap, email}));
+    mostrarContador();
+    alert('✅ Contador salvo! Agora é só fotografar e enviar.');
+  }
+  function mostrarContador(){
+    const c=getContador();
+    if(c){
+      document.getElementById('contador-form').classList.add('oculto');
+      document.getElementById('contador-exibicao').classList.remove('oculto');
+      document.getElementById('ex-nome').textContent=c.nome;
+      document.getElementById('ex-zap').textContent='📱 ' + c.zap + (c.email?' • ✉️ '+c.email:'');
+    } else {
+      document.getElementById('contador-form').classList.remove('oculto');
+      document.getElementById('contador-exibicao').classList.add('oculto');
+    }
+  }
+  function editarContador(){
+    const c=getContador();
+    document.getElementById('contador-form').classList.remove('oculto');
+    document.getElementById('contador-exibicao').classList.add('oculto');
+    if(c){ document.getElementById('c-nome').value=c.nome; document.getElementById('c-zap').value=formatZap(c.zap); document.getElementById('c-email').value=c.email||''; }
+  }
+  function formatZap(v){ if(v.length>10) return '('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7); if(v.length>2) return '('+v.slice(0,2)+') '+v.slice(2); return v; }
+  document.getElementById('c-zap').addEventListener('input', e=>{ let v=e.target.value.replace(/\D/g,'').slice(0,11); e.target.value=formatZap(v); });
+
+  // === FOTO ===
+  document.getElementById('input-foto').addEventListener('change', function(e){
+    const ar=e.target.files[0]; if(!ar) return;
+    fotoAtual=ar;
+    const r=new FileReader();
+    r.onload=ev=>{
+      document.getElementById('preview-img').src=ev.target.result;
+      document.getElementById('preview-box').classList.remove('oculto');
+      // gera thumb comprimido
+      const img=new Image(); img.onload=()=>{ const cv=document.createElement('canvas'); const t=160; cv.width=t; cv.height=t; const ctx=cv.getContext('2d'); const min=Math.min(img.width,img.height); ctx.drawImage(img,(img.width-min)/2,(img.height-min)/2,min,min,0,0,t,t); thumbAtual=cv.toDataURL('image/jpeg',0.6); }; img.src=ev.target.result;
+    };
+    r.readAsDataURL(ar);
+  });
+  function cancelarFoto(){ fotoAtual=null; thumbAtual=''; document.getElementById('preview-box').classList.add('oculto'); document.getElementById('input-foto').value=''; document.getElementById('n-desc').value=''; document.getElementById('n-valor').value=''; document.getElementById('n-loja').value=''; }
+
+  // === ENVIAR ===
+  async function enviarNota(){
+    const c=getContador();
+    if(!c){ alert('Cadastre seu contador primeiro!'); window.scrollTo(0,200); return; }
+    if(!fotoAtual){ alert('Fotografe a nota primeiro!'); return; }
+    const desc=document.getElementById('n-desc').value.trim()||'Nota de compra';
+    const valor=document.getElementById('n-valor').value;
+    const loja=document.getElementById('n-loja').value.trim();
+    const msg=`🧾 Nota de compra pra ${c.nome}\n• O que: ${desc}${valor?'\n• Valor: R$ '+valor:''}${loja?'\n• Loja: '+loja:''}\n• Data: ${new Date().toLocaleDateString('pt-BR')}\n\n(Enviado pelo Laços Social)`;
+
+    let enviado=false;
+    // tenta compartilhar a imagem direto (Android Chrome)
+    if(navigator.canShare && navigator.canShare({files:[fotoAtual]})){
+      try { await navigator.share({ files:[fotoAtual], title:'Nota de compra', text:msg }); enviado=true; }
+      catch(e){ if(e.name==='AbortError') return; }
+    }
+    if(!enviado){
+      // fallback: baixa a foto + abre zap com texto
+      const url=URL.createObjectURL(fotoAtual);
+      const a=document.createElement('a'); a.href=url; a.download='nota-'+Date.now()+'.jpg'; a.click(); URL.revokeObjectURL(url);
+      window.open('https://wa.me/55'+c.zap+'?text='+encodeURIComponent(msg+'\n\n📎 Anexe a foto baixada da galeria.'),'_blank');
+    }
+
+    registrarHistorico(desc, valor, loja, thumbAtual);
+    cancelarFoto();
+    alert('✅ Nota enviada ao contador!');
+  }
+
+  // === HISTÓRICO ===
+  function registrarHistorico(desc, valor, loja, thumb){
+    let h=JSON.parse(localStorage.getItem('notasEnviadas')||'[]');
+    h.unshift({ id:Date.now(), desc, valor, loja, thumb, data:new Date().toLocaleDateString('pt-BR') });
+    if(h.length>30) h=h.slice(0,30);
+    localStorage.setItem('notasEnviadas', JSON.stringify(h));
+    renderHistorico();
+  }
+  function renderHistorico(){
+    const h=JSON.parse(localStorage.getItem('notasEnviadas')||'[]');
+    const el=document.getElementById('historico');
+    if(h.length===0){ el.innerHTML='<div class="vazio"><span class="e">📭</span>Nenhuma nota enviada ainda.</div>'; return; }
+    el.innerHTML=h.map(n=>`<div class="historico-item"><img src="${n.thumb||''}" onerror="this.style.display='none'"><div class="h-info"><strong>${n.desc}</strong><span>${n.data}${n.valor?' • R$ '+n.valor:''}${n.loja?' • '+n.loja:''}</span></div></div>`).join('');
+  }
+
+  // === TTS ===
+  function lerGuia(){
+    const itens=document.querySelectorAll('.guia-item');
+    let txt='Guia rápido de notas fiscais. ';
+    itens.forEach(i=> txt+=i.textContent+' ');
+    const u=new SpeechSynthesisUtterance(txt); u.lang='pt-BR'; u.rate=0.95; speechSynthesis.speak(u);
+  }
+
+  mostrarContador();
+  renderHistorico();
+</script>
+</body>
+</html>
