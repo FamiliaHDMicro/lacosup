@@ -16,7 +16,6 @@
     margin:0 auto;
   }
   
-  /* LOGO E CABEÇALHO */
   header { text-align:center; margin-bottom:28px; display:flex; flex-direction:column; align-items:center; }
   .logo-icon { width:50px; height:50px; margin-bottom:10px; }
   h1 { font-size:28px; color:#1565C0; }
@@ -31,6 +30,40 @@
   }
   .pergunta { font-size:20px; font-weight:bold; margin-bottom:14px; }
   .sub-pergunta { font-size:15px; color:#666; margin-bottom:14px; }
+  
+  .opcao {
+    display:block;
+    width:100%;
+    text-align:left;
+    background:#fff;
+    border:2px solid #ccc;
+    border-radius:8px;
+    padding:18px;
+    margin-bottom:12px;
+    font-size:17px;
+    cursor:pointer;
+  }
+  .opcao:hover { border-color:#1565C0; background:#E3F2FD; }
+  
+  /* Botão da loja - destaque especial */
+  .opcao-loja {
+    display:block;
+    width:100%;
+    text-align:left;
+    background:#FFF8E1;
+    border:3px solid #F9A825;
+    border-radius:8px;
+    padding:18px;
+    margin-bottom:12px;
+    font-size:17px;
+    cursor:pointer;
+    text-decoration:none;
+    color:#222;
+    font-weight:bold;
+  }
+  .opcao-loja:hover { background:#FFECB3; border-color:#F57F17; }
+  .opcao-loja .emoji { font-size:20px; margin-right:8px; }
+  .opcao-loja small { display:block; font-weight:normal; color:#666; font-size:14px; margin-top:4px; }
   
   /* MODELOS (Cardápio) */
   .modelos-grid {
@@ -53,19 +86,21 @@
   .modelo-btn.escolhido { border-color:#1565C0; background:#E3F2FD; }
   .modelo-emoji { font-size:28px; display:block; margin-bottom:6px; }
   
-  .opcao {
-    display:block;
-    width:100%;
-    text-align:left;
-    background:#fff;
+  .btn-voltar {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:transparent;
     border:2px solid #ccc;
     border-radius:8px;
-    padding:18px;
-    margin-bottom:12px;
-    font-size:17px;
+    padding:10px 16px;
+    font-size:15px;
     cursor:pointer;
+    margin-bottom:16px;
+    color:#666;
   }
-  .opcao:hover { border-color:#1565C0; background:#E3F2FD; }
+  .btn-voltar:hover { border-color:#1565C0; color:#1565C0; }
+  
   .campo {
     width:100%;
     padding:14px;
@@ -228,23 +263,28 @@
   <button class="opcao" data-destino="criar">🛠️ Quero criar um app útil para meu dia a dia ou negócio</button>
   <button class="opcao" data-destino="video">🎬 Quero fazer vídeos, imagens ou posts</button>
   <button class="opcao" data-destino="curioso">🔍 Só estou curioso / testando</button>
+  <a class="opcao-loja" href="loja.html">
+    <span class="emoji">👀</span> Ver apps prontos (a partir de R$ 9)
+    <small>Recibo, Bom Dia, Contrato, PDV, Agenda, Contador e mais</small>
+  </a>
 </div>
 
 <div class="bloco oculto" id="msg-video">
   <p class="pergunta">Entendi! 😊</p>
   <p>Esta plataforma cria <strong>apps funcionais e leves</strong>, não gera vídeos ou imagens.</p>
   <p>Para vídeos, recomendamos <strong>CapCut</strong> ou <strong>Canva</strong>.</p>
-  <button class="botao-continuar" onclick="voltar()">Voltar e criar um app útil</button>
+  <button class="botao-continuar" onclick="voltarInicio()">Voltar ao início</button>
 </div>
 
 <div class="bloco oculto" id="msg-curioso">
   <p class="pergunta">Sem problema! 🔍</p>
   <p>Você pode explorar tudo aqui sem se cadastrar.</p>
-  <button class="botao-continuar" onclick="irParaModelos()">Quero explorar</button>
+  <button class="botao-continuar" onclick="irParaModelos()">Quero explorar os modelos</button>
 </div>
 
 <!-- BLOCO 2: Cardápio de Modelos -->
 <div class="bloco oculto" id="bloco-modelos">
+  <button class="btn-voltar" onclick="voltarInicio()">← Voltar</button>
   <p class="pergunta">Qual tipo de app você precisa?</p>
   <p class="sub-pergunta">Escolha o mais parecido com seu trabalho:</p>
   
@@ -274,6 +314,7 @@
 
 <!-- BLOCO 3: Pergunta 1 -->
 <div class="bloco oculto" id="bloco2">
+  <button class="btn-voltar" onclick="irParaModelos()">← Voltar</button>
   <p class="pergunta">O que você busca em um app hoje?</p>
   <input type="text" class="campo" id="resposta1" placeholder="Ex: organizar minhas contas, lembrar remédios...">
   <button class="botao-continuar" onclick="irParaPergunta2()">Próxima</button>
@@ -281,6 +322,7 @@
 
 <!-- BLOCO 4: Pergunta 2 -->
 <div class="bloco oculto" id="bloco3">
+  <button class="btn-voltar" onclick="voltarBloco('bloco2')">← Voltar</button>
   <p class="pergunta">Se fosse para criar algo APENAS seu, que ninguém mais usaria, o que seria?</p>
   <textarea class="campo" id="resposta2" rows="4" placeholder="Pode ser simples. Ex: um lugar só meu pra anotar gastos..."></textarea>
   <button class="botao-continuar" onclick="mostrarResumo()">Próxima</button>
@@ -288,6 +330,7 @@
 
 <!-- BLOCO 5: Resumo + Dados -->
 <div class="bloco oculto" id="bloco4">
+  <button class="btn-voltar" onclick="voltarBloco('bloco3')">← Voltar</button>
   <p class="pergunta">Entendi! 💙</p>
   <div class="aviso" id="resumo-texto"></div>
   <p style="margin-top:16px;">Seu app será único e feito sob medida para você.</p>
@@ -354,7 +397,7 @@
 <footer>Laços Social • Seus dados são seus.</footer>
 
 <script>
-  const NUMERO_PLATAFORMA = "5517992644042"; // SEU NÚMERO AQUI
+  const NUMERO_PLATAFORMA = "5517992644042";
   
   let modeloEscolhido = '';
   let corEscolhida = 'azul';
@@ -374,8 +417,9 @@
     });
   });
 
-  function voltar() { esconderTodos(); document.getElementById('bloco1').classList.remove('oculto'); }
+  function voltarInicio() { esconderTodos(); document.getElementById('bloco1').classList.remove('oculto'); }
   function irParaModelos() { esconderTodos(); document.getElementById('bloco-modelos').classList.remove('oculto'); }
+  function voltarBloco(id) { esconderTodos(); document.getElementById(id).classList.remove('oculto'); }
 
   document.querySelectorAll('.modelo-btn').forEach(btn => {
     btn.addEventListener('click', () => {
