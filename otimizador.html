@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Otimizador de Logos - Laços Social</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: Arial, sans-serif; background:#F5F5F5; color:#222; line-height:1.6; padding:24px 16px; max-width:760px; margin:0 auto; font-size:18px; }
+  header { text-align:center; margin-bottom:24px; }
+  .logo-icon { width:54px; height:54px; margin-bottom:10px; }
+  h1 { font-size:28px; color:#1565C0; }
+  .sub { font-size:16px; color:#555; margin-top:6px; }
+  .card { background:#fff; border:2px solid #ddd; border-radius:12px; padding:22px; margin-bottom:18px; }
+  .card h2 { font-size:20px; color:#1565C0; margin-bottom:14px; }
+  .btn { display:block; width:100%; padding:18px; border:none; border-radius:10px; font-size:18px; font-weight:bold; cursor:pointer; margin-top:14px; text-align:center; }
+  .btn-azul { background:#1565C0; color:#fff; }
+  .btn-azul:active { background:#0D47A1; }
+  .btn-verde { background:#2E7D32; color:#fff; }
+  .btn-claro { background:#E3F2FD; color:#1565C0; border:2px solid #1565C0; }
+  .btn-cinza { background:#E0E0E0; color:#333; }
+  .oculto { display:none !important; }
+  .upload-area { border:3px dashed #1565C0; border-radius:12px; padding:30px; text-align:center; background:#E3F2FD; cursor:pointer; }
+  .upload-area .e { font-size:50px; display:block; margin-bottom:8px; }
+  .previews { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  .prev-box { background:#fafafa; border:2px solid #eee; border-radius:10px; padding:12px; text-align:center; }
+  .prev-box h3 { font-size:15px; color:#666; margin-bottom:8px; }
+  .prev-box img { max-width:100%; max-height:180px; border-radius:6px; background:#fff; border:1px solid #ddd; }
+  .tamanho { font-size:15px; font-weight:bold; margin-top:8px; color:#1565C0; }
+  .tamanho.antes { color:#C62828; }
+  .tamanho.depois { color:#2E7D32; }
+  .controles { margin-top:18px; }
+  .controle { margin-bottom:16px; }
+  .controle label { display:block; font-weight:bold; margin-bottom:6px; font-size:16px; }
+  .controle label span { color:#1565C0; }
+  .controle input[type=range] { width:100%; height:8px; cursor:pointer; }
+  .controle select { width:100%; padding:12px; border:2px solid #ddd; border-radius:8px; font-size:16px; }
+  .resultado { background:#fff; border:2px solid #2E7D32; border-radius:12px; padding:20px; margin-top:18px; text-align:center; }
+  .resultado .economia { font-size:22px; font-weight:bold; color:#2E7D32; margin:8px 0; }
+  .resultado .detalhe { font-size:15px; color:#666; }
+  .aviso { background:#FFF8E1; border-left:5px solid #F9A825; padding:14px; border-radius:8px; font-size:15px; margin-top:14px; text-align:left; }
+  .aviso strong { color:#92400E; }
+  .codigo-box { background:#263238; color:#E0E0E0; padding:14px; border-radius:8px; font-family:monospace; font-size:12px; max-height:120px; overflow:auto; word-break:break-all; margin-top:12px; text-align:left; }
+  footer { text-align:center; color:#777; font-size:14px; padding:24px 0; }
+  footer a { color:#1565C0; text-decoration:none; font-weight:bold; }
+  .btn-tts { position:fixed; bottom:20px; right:20px; width:60px; height:60px; border-radius:50%; background:#1565C0; color:#fff; border:none; font-size:26px; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.2); z-index:100; }
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="#1565C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"></circle>
+    <path d="M12 7v5l3 2"></path>
+  </svg>
+  <h1>Otimizador de Logos</h1>
+  <p class="sub">Evita link gigante. Deixa a imagem leve, do tamanho certo.</p>
+</header>
+
+<div class="card">
+  <h2>1. Suba a imagem</h2>
+  <div class="upload-area" onclick="document.getElementById('input-img').click()">
+    <span class="e">📤</span>
+    Toque aqui para escolher a logo
+  </div>
+  <input type="file" id="input-img" accept="image/*" style="display:none">
+</div>
+
+<div class="card oculto" id="card-previa">
+  <h2>2. Compare antes e depois</h2>
+  <div class="previews">
+    <div class="prev-box">
+      <h3>Original</h3>
+      <img id="img-antes" alt="Original">
+      <div class="tamanho antes" id="tam-antes">—</div>
+    </div>
+    <div class="prev-box">
+      <h3>Otimizada</h3>
+      <img id="img-depois" alt="Otimizada">
+      <div class="tamanho depois" id="tam-depois">—</div>
+    </div>
+  </div>
+
+  <div class="controles">
+    <div class="controle">
+      <label>Largura máxima: <span id="val-largura">200</span> px</label>
+      <input type="range" id="ctrl-largura" min="50" max="400" value="200">
+    </div>
+    <div class="controle">
+      <label>Qualidade: <span id="val-qualidade">70</span>%</label>
+      <input type="range" id="ctrl-qualidade" min="30" max="100" value="70">
+    </div>
+    <div class="controle">
+      <label>Formato</label>
+      <select id="ctrl-formato">
+        <option value="jpeg">JPEG (menor, sem transparência)</option>
+        <option value="png">PNG (com transparência, maior)</option>
+        <option value="webp">WebP (moderno, menor ainda)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="resultado">
+    <div class="economia" id="economia">—</div>
+    <div class="detalhe" id="detalhe">—</div>
+  </div>
+
+  <div class="aviso">
+    <strong>💡 Dica de ouro:</strong> prefira <strong>⬇️ Baixar imagem otimizada</strong> e subir como arquivo no GitHub (ex: <code>logo-paulo.png</code>). O app aponta pro arquivo e o link fica CURTO. O base64 embute a imagem no link e infla tudo.
+  </div>
+
+  <button class="btn btn-verde" onclick="baixarOtimizada()">⬇️ Baixar imagem otimizada (recomendado)</button>
+  <button class="btn btn-claro" onclick="copiarBase64()">📋 Copiar código base64 (infla link)</button>
+  <button class="btn btn-cinza" onclick="novaImagem()">🔄 Nova imagem</button>
+
+  <div class="codigo-box oculto" id="codigo-base64"></div>
+</div>
+
+<footer>
+  Feito com 💛 por <a href="https://lacosup.pages.dev" target="_blank">Laços Social</a>
+</footer>
+
+<button class="btn-tts" onclick="lerResultado()">🔊</button>
+
+<script>
+  let imgOriginal = null;
+  let bytesAntes = 0;
+  let blobDepois = null;
+
+  document.getElementById('input-img').addEventListener('change', function(e) {
+    const ar = e.target.files[0];
+    if (!ar) return;
+    bytesAntes = ar.size;
+    const r = new FileReader();
+    r.onload = ev => {
+      const img = new Image();
+      img.onload = () => { imgOriginal = img; document.getElementById('card-previa').classList.remove('oculto'); processar(); };
+      img.src = ev.target.result;
+    };
+    r.readAsDataURL(ar);
+  });
+
+  ['ctrl-largura','ctrl-qualidade','ctrl-formato'].forEach(id => {
+    document.getElementById(id).addEventListener('input', processar);
+  });
+
+  function processar() {
+    if (!imgOriginal) return;
+    const larguraMax = parseInt(document.getElementById('ctrl-largura').value);
+    const qualidade = parseInt(document.getElementById('ctrl-qualidade').value) / 100;
+    const formato = document.getElementById('ctrl-formato').value;
+
+    document.getElementById('val-largura').textContent = larguraMax;
+    document.getElementById('val-qualidade').textContent = Math.round(qualidade*100);
+
+    const escala = Math.min(1, larguraMax / imgOriginal.width);
+    const novaL = Math.round(imgOriginal.width * escala);
+    const novaA = Math.round(imgOriginal.height * escala);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = novaL; canvas.height = novaA;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0,0,novaL,novaA);
+    ctx.drawImage(imgOriginal, 0, 0, novaL, novaA);
+
+    const mime = formato === 'png' ? 'image/png' : (formato === 'webp' ? 'image/webp' : 'image/jpeg');
+    canvas.toBlob(function(b) {
+      if (!b) { alert('Formato não suportado nesse navegador. Use JPEG ou PNG.'); return; }
+      blobDepois = b;
+
+      document.getElementById('img-antes').src = imgOriginal.src;
+      document.getElementById('img-depois').src = URL.createObjectURL(b);
+      document.getElementById('tam-antes').textContent = '📦 ' + formatarBytes(bytesAntes);
+      document.getElementById('tam-depois').textContent = '📦 ' + formatarBytes(b.size);
+
+      const redu = bytesAntes > 0 ? Math.round((1 - b.size/bytesAntes) * 100) : 0;
+      document.getElementById('economia').textContent = 'Economia: ' + redu + '%';
+      document.getElementById('detalhe').textContent = formatarBytes(bytesAntes) + ' → ' + formatarBytes(b.size) + ' • ' + novaL + 'x' + novaA + 'px • ' + formato.toUpperCase();
+    }, mime, qualidade);
+  }
+
+  function formatarBytes(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1024*1024) return (b/1024).toFixed(1) + ' KB';
+    return (b/(1024*1024)).toFixed(2) + ' MB';
+  }
+
+  function baixarOtimizada() {
+    if (!blobDepois) return;
+    const formato = document.getElementById('ctrl-formato').value;
+    const ext = formato === 'png' ? 'png' : (formato === 'webp' ? 'webp' : 'jpg');
+    const url = URL.createObjectURL(blobDepois);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'logo-otimizada.' + ext; a.click();
+    URL.revokeObjectURL(url);
+    alert('✅ Baixada! Agora suba esse arquivo no GitHub e use o link curto no app.');
+  }
+
+  function copiarBase64() {
+    if (!blobDepois) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      const b64 = ev.target.result;
+      document.getElementById('codigo-base64').textContent = b64;
+      document.getElementById('codigo-base64').classList.remove('oculto');
+      navigator.clipboard.writeText(b64).then(() => alert('✅ Código copiado! Mas lembre: embutir no link INFLA ele. Prefira baixar a imagem.'));
+    };
+    r.readAsDataURL(blobDepois);
+  }
+
+  function novaImagem() {
+    imgOriginal = null; blobDepois = null;
+    document.getElementById('input-img').value = '';
+    document.getElementById('card-previa').classList.add('oculto');
+    document.getElementById('codigo-base64').classList.add('oculto');
+  }
+
+  function lerResultado() {
+    const texto = document.getElementById('economia').textContent + '. ' + document.getElementById('detalhe').textContent;
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'pt-BR'; u.rate = 0.95;
+    speechSynthesis.speak(u);
+  }
+</script>
+
+</body>
+</html>
