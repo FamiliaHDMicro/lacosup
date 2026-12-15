@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nota Fiscal / SEFAZ - Laços Social</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: Arial, sans-serif; background:#F5F7FA; color:#1a1a1a; line-height:1.7; padding:24px 16px; max-width:640px; margin:0 auto; font-size:18px; }
+  header { text-align:center; margin-bottom:24px; }
+  h1 { font-size:26px; color:#1565C0; }
+  .sub { font-size:16px; color:#555; margin-top:6px; }
+  .card { background:#fff; border:2px solid #E0E0E0; border-radius:14px; padding:22px; margin-bottom:18px; }
+  .card h2 { font-size:21px; color:#1565C0; margin-bottom:14px; }
+  .passo { display:flex; gap:14px; align-items:flex-start; margin-bottom:16px; background:#F8FAFF; border-radius:12px; padding:16px; border-left:5px solid #1565C0; }
+  .passo .num { background:#1565C0; color:#fff; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px; flex-shrink:0; }
+  .passo .txt { flex:1; }
+  .passo .txt strong { color:#1565C0; }
+  .passo .seta { font-size:24px; color:#F9A825; }
+  .btn { display:block; width:100%; padding:18px; border:none; border-radius:12px; font-size:19px; font-weight:bold; cursor:pointer; margin-top:14px; text-align:center; text-decoration:none; }
+  .btn-azul { background:#1565C0; color:#fff; }
+  .btn-verde { background:#2E7D32; color:#fff; }
+  .btn-claro { background:#E3F2FD; color:#1565C0; border:2px solid #1565C0; }
+  .aviso { background:#FFF8E1; border-left:5px solid #F9A825; padding:16px; border-radius:10px; font-size:16px; margin-top:16px; }
+  .aviso strong { color:#92400E; }
+  .sigilo { background:#E8F5E9; border-left:5px solid #2E7D32; padding:16px; border-radius:10px; font-size:16px; margin-bottom:18px; }
+  footer { text-align:center; color:#777; font-size:14px; padding:24px 0; }
+  footer a { color:#1565C0; text-decoration:none; font-weight:bold; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧾 Nota Fiscal / SEFAZ</h1>
+  <p class="sub">Guia simples para emitir sua nota. Sem juridiquês.</p>
+</header>
+
+<div class="sigilo">
+  🔒 <strong>Importante:</strong> cada estado tem regras diferentes. Este guia te leva ao portal oficial. Para saber se você (MEI) precisa emitir nota, confirme com seu contador ou na SEFAZ do seu estado.
+</div>
+
+<div class="card">
+  <h2>📖 Como emitir sua nota (passo a passo)</h2>
+  <div class="passo"><div class="num">1</div><div class="txt">Toque no botão <strong>🌐 Abrir Portal da NF-e</strong> abaixo. É o site oficial do governo.</div></div>
+  <div class="passo"><div class="num">2</div><div class="txt">No portal, procure a caixa <strong>"Portais Estaduais da NF-e"</strong>. <span class="seta">👇</span> Ela fica no lado direito da tela.</div></div>
+  <div class="passo"><div class="num">3</div><div class="txt">Abra o menu <strong>"Selecione"</strong> e escolha <strong>o seu estado</strong> (ex: São Paulo, Rio de Janeiro). <span class="seta">👉</span></div></div>
+  <div class="passo"><div class="num">4</div><div class="txt">Você será levado ao portal do SEU estado. Lá, procure <strong>"Emitir"</strong>, <strong>"NFC-e"</strong> ou <strong>"Nota Fiscal"</strong>. <span class="seta">👉</span></div></div>
+  <div class="passo"><div class="num">5</div><div class="txt">Preencha os dados da venda e emita. <strong>Guarde o comprovante</strong> — mande pro seu contador pelo app <strong>Canal do Contador</strong>.</div></div>
+</div>
+
+<div class="card">
+  <h2>🌐 Portal oficial</h2>
+  <a class="btn btn-azul" href="https://nfe.fazenda.gov.br/portal/principal.aspx" target="_blank">🌐 Abrir Portal da NF-e</a>
+  <a class="btn btn-verde" href="contador.html">🧾 Enviar notas ao contador</a>
+  <a class="btn btn-claro" href="loja.html">← Voltar à loja</a>
+</div>
+
+<div class="aviso">
+  ⚠️ <strong>MEI e nota fiscal:</strong> em muitos casos, venda para consumidor final não exige nota. Mas regras mudam por estado e atividade. <strong>Não é orientação fiscal</strong> — confirme com seu contador ou na SEFAZ do seu estado.
+</div>
+
+<footer>Laços Social • Seus dados são seus. <a href="loja.html">← Loja</a></footer>
+</body>
+</html>
