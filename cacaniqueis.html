@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caça-níqueis da Sorte - Laços Social</title>
+<style>
+  :root { --azul:#1565C0; --azul-esc:#0D47A1; --azul-suave:#E3F2FD; --amarelo:#F9A825; --verde:#2E7D32; --vermelho:#C62828; --creme:#F5F7FA; --texto:#1a1a1a; --cinza:#555; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:Arial,sans-serif; background:var(--creme); color:var(--texto); line-height:1.5; padding-bottom:40px; font-size:20px; min-height:100vh; }
+  header { background:var(--azul); color:#fff; padding:22px 16px; text-align:center; }
+  header h1 { font-size:28px; }
+  header p { font-size:15px; opacity:0.95; margin-top:4px; }
+  .wrap { max-width:520px; margin:0 auto; padding:24px 16px; }
+  .maquina { background:linear-gradient(160deg,#fff,#F0F4FF); border:4px solid var(--azul); border-radius:20px; padding:24px; box-shadow:0 8px 24px rgba(21,101,192,0.2); }
+  .rolos { display:flex; justify-content:center; gap:14px; margin-bottom:24px; }
+  .rolo { width:90px; height:110px; background:#fff; border:3px solid var(--azul); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:56px; box-shadow:inset 0 -6px 12px rgba(0,0,0,0.08); }
+  .rolo.girando { animation: tremer 0.1s infinite; }
+  @keyframes tremer { 0%{transform:translateY(-2px);} 50%{transform:translateY(2px);} 100%{transform:translateY(-2px);} }
+  .btn-girar { display:block; width:100%; padding:22px; background:var(--amarelo); color:#000; border:none; border-radius:14px; font-size:24px; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #C77F00; transition:all 0.1s; }
+  .btn-girar:active { transform:translateY(4px); box-shadow:0 0 0 #C77F00; }
+  .btn-girar:disabled { background:#ccc; color:#888; box-shadow:none; cursor:not-allowed; }
+  .resultado { margin-top:20px; text-align:center; min-height:80px; }
+  .resultado .frase { background:var(--verde); color:#fff; padding:18px; border-radius:14px; font-size:20px; font-weight:bold; line-height:1.5; animation: aparecer 0.5s; }
+  .resultado .quase { background:var(--amarelo); color:#000; padding:16px; border-radius:14px; font-size:18px; font-weight:bold; animation: aparecer 0.5s; }
+  .resultado .nada { background:#E0E0E0; color:var(--cinza); padding:16px; border-radius:14px; font-size:17px; animation: aparecer 0.5s; }
+  @keyframes aparecer { from{opacity:0; transform:scale(0.9);} to{opacity:1; transform:scale(1);} }
+  .placar { display:flex; justify-content:space-around; margin-top:24px; background:#fff; border:2px solid #E0E0E0; border-radius:14px; padding:16px; }
+  .placar .item { text-align:center; }
+  .placar .num { font-size:32px; font-weight:bold; color:var(--azul); }
+  .placar .rot { font-size:14px; color:var(--cinza); }
+  .aviso { text-align:center; font-size:14px; color:var(--cinza); margin-top:20px; background:#FFF8E1; border-left:4px solid var(--amarelo); padding:12px; border-radius:8px; }
+  .btn-tts { position:fixed; bottom:20px; right:20px; width:60px; height:60px; border-radius:50%; background:var(--azul); color:#fff; border:none; font-size:26px; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.2); z-index:100; }
+  footer { text-align:center; color:var(--cinza); font-size:14px; padding:24px 16px; }
+  footer a { color:var(--azul); text-decoration:none; font-weight:bold; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎰 Caça-níqueis da Sorte</h1>
+  <p>Gire e ganhe uma frase pra iluminar seu dia</p>
+</header>
+
+<div class="wrap">
+  <div class="maquina">
+    <div class="rolos">
+      <div class="rolo" id="r1">🍀</div>
+      <div class="rolo" id="r2">💙</div>
+      <div class="rolo" id="r3">⭐</div>
+    </div>
+    <button class="btn-girar" id="btn-girar" onclick="girar()">🎲 GIRAR</button>
+    <div class="resultado" id="resultado"></div>
+  </div>
+
+  <div class="placar">
+    <div class="item"><div class="num" id="p-rodadas">0</div><div class="rot">Rodadas</div></div>
+    <div class="item"><div class="num" id="p-vitorias">0</div><div class="rot">Vitórias</div></div>
+    <div class="item"><div class="num" id="p-quases">0</div><div class="rot">Quases</div></div>
+  </div>
+
+  <div class="aviso">🎮 Só brincadeira — sem dinheiro, sem aposta. O prêmio é uma boa frase. 💙</div>
+</div>
+
+<button class="btn-tts" onclick="falarUltima()" title="Ouvir o resultado">🔊</button>
+
+<footer>Laços Social • <a href="loja.html">← Loja</a> • <a href="index.html">Início</a></footer>
+
+<script>
+  const EMOJIS = ['🍀','💙','⭐','🧡','🎁','🛠️','🤝','☀️','🌈'];
+  const FRASES_VITORIA = [
+    "Hoje é o dia perfeito pra começar aquela ideia que tá guardada.",
+    "Você já é mais forte do que imagina. Segue firme!",
+    "Um passo pequeno hoje vale mais que mil planos amanhã.",
+    "Sua chance de hoje é o que você faz com ela. Aproveite!",
+    "Quem tenta, erra. Quem desiste, nunca acerta. Tenta!",
+    "O melhor momento da sua vida é agora. Viva ele.",
+    "Pequenos negócios, grandes sonhos. Você é a prova.",
+    "A sorte favorece quem não desiste. Você é sortudo!",
+    "Cada dia é uma página em branco. Escreva algo bonito.",
+    "Você não precisa ser perfeito, precisa ser constante."
+  ];
+  const MSG_QUASE = [
+    "Quase! Faltou só um. Gira de novo! 😄",
+    "Tão perto! A próxima é sua. 🤞",
+    "Faltou um só! Tenta outra vez! 💪"
+  ];
+  const MSG_NADA = [
+    "Não foi dessa vez... mas a sorte tá chegando! 🍀",
+    "Gira de novo! A boa vem a qualquer momento. 😊",
+    "Quem gira, aparece. Tenta outra vez! 🎲"
+  ];
+
+  let rodadas=0, vitorias=0, quases=0;
+  let ultimaFrase='';
+  let girando=false;
+
+  // Placar salvo
+  const placar = JSON.parse(localStorage.getItem('cacani_placar') || '{}');
+  rodadas = placar.r || 0; vitorias = placar.v || 0; quases = placar.q || 0;
+  atualizarPlacar();
+
+  function atualizarPlacar(){
+    document.getElementById('p-rodadas').textContent=rodadas;
+    document.getElementById('p-vitorias').textContent=vitorias;
+    document.getElementById('p-quases').textContent=quases;
+  }
+
+  function emojiAleatorio(){ return EMOJIS[Math.floor(Math.random()*EMOJIS.length)]; }
+
+  // Som suave
+  let audioCtx=null;
+  function som(notas, tipo){
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      const agora=audioCtx.currentTime;
+      notas.forEach((f,i)=>{
+        const o=audioCtx.createOscillator(); const g=audioCtx.createGain();
+        o.type=tipo; o.frequency.value=f;
+        g.gain.setValueAtTime(0,agora+i*0.12);
+        g.gain.linearRampToValueAtTime(0.2,agora+i*0.12+0.03);
+        g.gain.exponentialRampToValueAtTime(0.001,agora+i*0.12+0.25);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(agora+i*0.12); o.stop(agora+i*0.12+0.3);
+      });
+    }catch(e){}
+  }
+  function tick(){ som([440],'square'); }
+  function fanfarra(){ som([523.25,659.25,783.99,1046.5],'sine'); }
+  function triste(){ som([330,262],'sine'); }
+
+  // Voz
+  let melhorVoz=null;
+  function carregarVozes(){ const v=speechSynthesis.getVoices(); const pt=v.filter(x=>x.lang&&x.lang.startsWith('pt')); melhorVoz=pt.find(x=>/google/i.test(x.name))||pt[0]||null; }
+  speechSynthesis.onvoiceschanged=carregarVozes; carregarVozes();
+  function falar(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='pt-BR'; u.rate=0.95; if(melhorVoz)u.voice=melhorVoz; speechSynthesis.speak(u); }catch(e){} }
+  function falarUltima(){ if(ultimaFrase) falar(ultimaFrase); else falar('Gire a máquina pra ouvir sua frase da sorte.'); }
+
+  function girar(){
+    if(girando) return;
+    girando=true;
+    document.getElementById('btn-girar').disabled=true;
+    document.getElementById('resultado').innerHTML='';
+    ultimaFrase='';
+    const rolos=[document.getElementById('r1'),document.getElementById('r2'),document.getElementById('r3')];
+    rolos.forEach(r=>r.classList.add('girando'));
+
+    // gira todos os rolos trocando emoji rápido
+    const intervalos=rolos.map(r=>setInterval(()=>{ r.textContent=emojiAleatorio(); tick(); },80));
+
+    // para um a um
+    const resultadoFinal=[emojiAleatorio(),emojiAleatorio(),emojiAleatorio()];
+    // força chance de vitória (30%) pra ser divertido
+    if(Math.random()<0.3){ const e=emojiAleatorio(); resultadoFinal[0]=e; resultadoFinal[1]=e; resultadoFinal[2]=e; }
+    else if(Math.random()<0.5){ const e=emojiAleatorio(); resultadoFinal[0]=e; resultadoFinal[1]=e; }
+
+    const tempos=[1000,1600,2200];
+    rolos.forEach((r,i)=>{
+      setTimeout(()=>{
+        clearInterval(intervalos[i]);
+        r.classList.remove('girando');
+        r.textContent=resultadoFinal[i];
+        if(i===2) verificar(resultadoFinal);
+      }, tempos[i]);
+    });
+  }
+
+  function verificar(res){
+    rodadas++;
+    const [a,b,c]=res;
+    const el=document.getElementById('resultado');
+    if(a===b&&b===c){
+      vitorias++;
+      const frase=FRASES_VITORIA[Math.floor(Math.random()*FRASES_VITORIA.length)];
+      ultimaFrase=frase;
+      el.innerHTML=`<div class="frase">🎉 VOCÊ GANHOU! 🎉<br>${frase}</div>`;
+      fanfarra(); falar('Parabéns! Você ganhou! ' + frase);
+      if(navigator.vibrate) navigator.vibrate([200,100,200,100,300]);
+    } else if(a===b||b===c||a===c){
+      quases++;
+      const m=MSG_QUASE[Math.floor(Math.random()*MSG_QUASE.length)];
+      ultimaFrase=m;
+      el.innerHTML=`<div class="quase">${m}</div>`;
+      som([392,440],'sine'); falar(m);
+    } else {
+      const m=MSG_NADA[Math.floor(Math.random()*MSG_NADA.length)];
+      ultimaFrase=m;
+      el.innerHTML=`<div class="nada">${m}</div>`;
+      triste(); falar(m);
+    }
+    localStorage.setItem('cacani_placar',JSON.stringify({r:rodadas,v:vitorias,q:quases}));
+    atualizarPlacar();
+    girando=false;
+    document.getElementById('btn-girar').disabled=false;
+  }
+</script>
+</body>
+</html>
